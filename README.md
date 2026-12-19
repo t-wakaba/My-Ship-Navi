@@ -18,6 +18,20 @@
 2. 「了解して開始」を押し、位置情報を許可します。
 3. 地図を長押しして、目的地・ポイント・ゾーンを追加します。
 
-## データ・ライセンス
-- 地図: 国土地理院タイル / OpenSeaMap contributors
-- 地図表示ライブラリ: MapLibre GL JS(BSD-3-Clause)
+## 地図データの出典・ライセンス
+- 地図・航空写真: [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html)(国土地理院)
+- 海図記号: [OpenSeaMap](https://www.openseamap.org) contributors(タイルは CC BY-SA 2.0、データは ODbL)/ © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+- 地図表示ライブラリ: MapLibre GL JS(BSD 3-Clause)。ライセンス全文は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) とアプリ内の「地図 → 出典・ライセンス・版数」にあります。
+
+## 改ざんの確認(版 0.5 / 2026-12-19)
+公開版が、配布したファイルと同じかを、パソコンのターミナルで確認できます。
+
+```
+curl -s https://twakaba3.github.io/My-Ship-Navi/ | shasum -a 256
+```
+
+結果が次と一致すれば、同じファイルです(927446 バイト)。
+
+```
+568033add16db81e9702d1c1e8332cb55e32d4f514d400170776d7f959a7df5d
+```
