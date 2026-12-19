@@ -63,6 +63,10 @@
   #intro button { border:0; border-radius:14px; padding:16px; font-size:18px; font-weight:800; background:#fff; color:var(--navy); }
   .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right { bottom:64px !important; }
   .boat { width:34px; height:34px; }
+  .maplibregl-ctrl-attrib { font-size:11px; line-height:1.35; max-width:calc(100vw - 130px); }
+  .maplibregl-ctrl-attrib a { color:#0b2a4a; }
+  #sheet a { color:#0a66ff; }
+  #sheet pre { white-space:pre-wrap; font-size:11px; line-height:1.45; background:#f3f6f9; border-radius:10px; padding:10px; margin:6px 0 0; }
   .destpin { font-size:30px; line-height:30px; transform: translateY(-14px); filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
 </style>
 </head>
@@ -109,6 +113,7 @@
     網・浮き・岩礁・他船は必ず<b>目視で見張って</b>ください。出航前に公式の海図と海上保安庁の漁業権設定海域を確認してください。<br>
     現在の危険ゾーンは<b>テスト用のダミー1か所だけ</b>で、実際の漁業権区域・定置網はまだ入っていません。
   </div>
+  <div style="font-size:12px;opacity:.8;line-height:1.6">地図の出典: 地理院タイル(国土地理院)/ OpenSeaMap・OpenStreetMap contributors。詳細は、開始後に「地図」→「出典・ライセンス」で確認できます。<br>版 <span id="verIntro"></span></div>
   <button id="startBtn">了解して開始</button>
 </div>
 
@@ -359,6 +364,8 @@ if (typeof module !== 'undefined') module.exports = Geo;
 </script>
 <script>
 const ZONES = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"【テスト用】ダミー区域","note":"動作確認用の仮の区域です。実在の漁業権区域・定置網ではありません。"},"geometry":{"type":"Polygon","coordinates":[[[139.665,35.33],[139.676,35.33],[139.676,35.338],[139.665,35.338],[139.665,35.33]]]}}]};
+const APP_VERSION = '0.5 (2026-12-19)';
+const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without modification,\nare permitted provided that the following conditions are met:\n\n    * Redistributions of source code must retain the above copyright notice,\n      this list of conditions and the following disclaimer.\n    * Redistributions in binary form must reproduce the above copyright notice,\n      this list of conditions and the following disclaimer in the documentation\n      and/or other materials provided with the distribution.\n    * Neither the name of MapLibre GL JS nor the names of its contributors\n      may be used to endorse or promote products derived from this software\n      without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS\n\"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT\nLIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR\nA PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR\nCONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,\nEXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,\nPROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR\nPROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF\nLIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING\nNEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\nSOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\n\n-------------------------------------------------------------------------------\n\nContains code from mapbox-gl-js v1.13 and earlier\n\nVersion v1.13 of mapbox-gl-js and earlier are licensed under a BSD-3-Clause license\n\nCopyright (c) 2020, Mapbox\nRedistribution and use in source and binary forms, with or without modification,\nare permitted provided that the following conditions are met:\n\n* Redistributions of source code must retain the above copyright notice,\n  this list of conditions and the following disclaimer.\n* Redistributions in binary form must reproduce the above copyright notice,\n  this list of conditions and the following disclaimer in the documentation\n  and/or other materials provided with the distribution.\n* Neither the name of Mapbox GL JS nor the names of its contributors\n  may be used to endorse or promote products derived from this software\n  without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS\n\"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT\nLIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR\nA PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR\nCONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,\nEXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,\nPROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR\nPROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF\nLIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING\nNEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,\nEVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\n\n-------------------------------------------------------------------------------\n\nContains code from glfx.js\n\nCopyright (C) 2011 by Evan Wallace\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n\n--------------------------------------------------------------------------------\n\nContains a portion of d3-color https://github.com/d3/d3-color\n\nCopyright 2010-2016 Mike Bostock\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without modification,\nare permitted provided that the following conditions are met:\n\n* Redistributions of source code must retain the above copyright notice, this\n  list of conditions and the following disclaimer.\n\n* Redistributions in binary form must reproduce the above copyright notice,\n  this list of conditions and the following disclaimer in the documentation\n  and/or other materials provided with the distribution.\n\n* Neither the name of the author nor the names of contributors may be used to\n  endorse or promote products derived from this software without specific prior\n  written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND\nANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED\nWARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR\nANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES\n(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;\nLOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON\nANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\nSOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.";
 
 (() => {
   'use strict';
@@ -442,13 +449,13 @@ const ZONES = {"type":"FeatureCollection","features":[{"type":"Feature","propert
     container: 'map',
     center: HOME,
     zoom: 12,
-    attributionControl: { compact: true },
+    attributionControl: { compact: false },
     style: {
       version: 8,
       sources: {
         base:    { type:'raster', tileSize:256, maxzoom:18, tiles:['https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png'], attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>' },
         photo:   { type:'raster', tileSize:256, maxzoom:18, tiles:['https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg'], attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>' },
-        seamark: { type:'raster', tileSize:256, maxzoom:18, tiles:['https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png'], attribution:'© <a href="https://www.openseamap.org">OpenSeaMap</a> contributors' },
+        seamark: { type:'raster', tileSize:256, maxzoom:18, tiles:['https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png'], attribution:'© <a href="https://www.openseamap.org">OpenSeaMap</a> contributors, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
       },
       layers: [
         { id:'base',    type:'raster', source:'base' },
@@ -738,12 +745,14 @@ const ZONES = {"type":"FeatureCollection","features":[{"type":"Feature","propert
       <label class="tog">危険ゾーン<input type="checkbox" id="tZone" ${vis('zones-fill') ? 'checked' : ''}></label>
       ${demo ? '<button class="btn sub" id="tGps">デモをやめてGPSに戻す</button>' : ''}
       <p class="sub" style="margin-top:10px">地図: 国土地理院タイル / 海図記号: OpenSeaMap(日本沿岸は未整備の場所あり)。水深表示は今後追加予定です。</p>
+      <button class="btn sub" id="tLic">出典・ライセンス・版数</button>
       <button class="btn sub" id="tClose">閉じる</button>`);
     const set = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
     $('tPhoto').onchange = (e) => set('photo', e.target.checked);
     $('tSea').onchange = (e) => set('seamark', e.target.checked);
     $('tZone').onchange = (e) => { set('zones-fill', e.target.checked); set('zones-line', e.target.checked); };
     if ($('tGps')) $('tGps').onclick = () => { demo = false; boat = null; closeSheet(); refresh(); };
+    $('tLic').onclick = openLicenseSheet;
     $('tClose').onclick = closeSheet;
   };
 
@@ -962,6 +971,23 @@ const ZONES = {"type":"FeatureCollection","features":[{"type":"Feature","propert
   map.on('touchmove', lpMove); map.on('mousemove', lpMove);
   ['touchend', 'touchcancel', 'mouseup', 'dragstart', 'zoomstart', 'pitchstart'].forEach((ev) => map.on(ev, lpCancel));
   map.on('contextmenu', (e) => { lpCancel(); if (!drawing) openMapSheet(e.lngLat); });
+
+  document.getElementById('verIntro').textContent = APP_VERSION;
+
+  // ---- 出典・ライセンス ----
+  function openLicenseSheet() {
+    openSheet(`
+      <h3>出典・ライセンス</h3>
+      <p class="sub">版 ${esc(APP_VERSION)}</p>
+      <p class="sub"><b>地図</b>: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">地理院タイル</a>(国土地理院)。航空写真も地理院タイルです。</p>
+      <p class="sub"><b>海図記号</b>: <a href="https://www.openseamap.org" target="_blank" rel="noopener noreferrer">OpenSeaMap</a> contributors。タイルは CC BY-SA 2.0、データは ODbL です。データは © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>。</p>
+      <p class="sub"><b>地図表示ライブラリ</b>: MapLibre GL JS(BSD 3-Clause)。ライセンス全文:</p>
+      <pre id="licText"></pre>
+      <p class="sub" style="margin-top:10px">本アプリは航海用ではありません。公式の海図を確認し、見張りを行ってください。</p>
+      <button class="btn sub" id="licClose">閉じる</button>`);
+    $('licText').textContent = MAPLIBRE_LICENSE;
+    $('licClose').onclick = closeSheet;
+  }
 
   // ---- 開始 ----
   $('startBtn').onclick = async () => {
