@@ -35,10 +35,11 @@
   #actbar button { flex:1; border:0; border-radius:12px; padding:13px 6px; font-size:15px; font-weight:800; background:#fff7dc; color:var(--navy); box-shadow:0 2px 10px rgba(0,0,0,.3); }
   #actbar button.go { background:#0a7d3b; color:#fff; }
   #actbar button.stop { background:#c62a1f; color:#fff; }
+  #bToast { position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom) + 190px); transform:translateX(-50%); z-index:30; background:rgba(16,32,47,.95); color:#fff; padding:10px 16px; border-radius:20px; font-size:14px; font-weight:700; display:none; white-space:nowrap; }
   #simbar .msg { flex:1; min-width:0; font-size:12px; font-weight:700; line-height:1.3; }
   #simbar button { border:0; border-radius:10px; padding:10px 11px; font-size:15px; font-weight:800; background:var(--navy); color:#fff; }
   #simbar button.sub { background:#e6edf5; color:var(--navy); }
-  #demoBadge { position:absolute; right:8px; bottom:calc(env(safe-area-inset-bottom) + 76px); z-index:5; background:#ffb400; color:#222; font-weight:800; font-size:12px; border-radius:8px; padding:4px 8px; display:none; }
+  #demoBadge { position:absolute; right:8px; bottom:calc(env(safe-area-inset-bottom) + 126px); z-index:5; background:#ffb400; color:#222; font-weight:800; font-size:12px; border-radius:8px; padding:7px 10px; display:none; }
   /* シート */
   #scrim { position:absolute; inset:0; background:rgba(0,0,0,.4); z-index:20; display:none; }
   #sheet { position:absolute; left:0; right:0; bottom:0; max-height:80%; overflow:auto; background:#fff; z-index:21; border-radius:16px 16px 0 0; padding:14px 14px calc(env(safe-area-inset-bottom) + 14px); display:none; box-shadow:0 -4px 20px rgba(0,0,0,.3); }
@@ -104,7 +105,8 @@
 </div>
 <div id="alert"></div>
 <div id="turn"><div class="ar"><span id="turnAr">⬆</span></div><div><b id="turnMain"></b><small id="turnSub"></small></div></div>
-<div id="demoBadge">デモ位置</div>
+<div id="demoBadge">デモ位置 ✕ GPSに戻す</div>
+<div id="bToast">もう一度「戻る」を押すと終了します</div>
 <div id="actbar"><button id="actSim">🧪 シミュレーション開始</button><button id="actNav" class="go">▶ ナビ開始</button></div>
 <div id="simbar">
   <div class="msg" id="simMsg"></div>
@@ -914,7 +916,7 @@ if (typeof module !== 'undefined') module.exports = Geo;
 </script>
 <script>
 const ZONES = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"【テスト用】ダミー区域","note":"動作確認用の仮の区域です。実在の漁業権区域・定置網ではありません。"},"geometry":{"type":"Polygon","coordinates":[[[139.665,35.33],[139.676,35.33],[139.676,35.338],[139.665,35.338],[139.665,35.33]]]}}]};
-const APP_VERSION = '0.9.11 (2026-12-20)';
+const APP_VERSION = '0.9.12 (2026-12-21)';
 const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without modification,\nare permitted provided that the following conditions are met:\n\n    * Redistributions of source code must retain the above copyright notice,\n      this list of conditions and the following disclaimer.\n    * Redistributions in binary form must reproduce the above copyright notice,\n      this list of conditions and the following disclaimer in the documentation\n      and/or other materials provided with the distribution.\n    * Neither the name of MapLibre GL JS nor the names of its contributors\n      may be used to endorse or promote products derived from this software\n      without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS\n\"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT\nLIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR\nA PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR\nCONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,\nEXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,\nPROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR\nPROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF\nLIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING\nNEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\nSOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\n\n-------------------------------------------------------------------------------\n\nContains code from mapbox-gl-js v1.13 and earlier\n\nVersion v1.13 of mapbox-gl-js and earlier are licensed under a BSD-3-Clause license\n\nCopyright (c) 2020, Mapbox\nRedistribution and use in source and binary forms, with or without modification,\nare permitted provided that the following conditions are met:\n\n* Redistributions of source code must retain the above copyright notice,\n  this list of conditions and the following disclaimer.\n* Redistributions in binary form must reproduce the above copyright notice,\n  this list of conditions and the following disclaimer in the documentation\n  and/or other materials provided with the distribution.\n* Neither the name of Mapbox GL JS nor the names of its contributors\n  may be used to endorse or promote products derived from this software\n  without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS\n\"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT\nLIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR\nA PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR\nCONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,\nEXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,\nPROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR\nPROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF\nLIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING\nNEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,\nEVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\n\n-------------------------------------------------------------------------------\n\nContains code from glfx.js\n\nCopyright (C) 2011 by Evan Wallace\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n\n--------------------------------------------------------------------------------\n\nContains a portion of d3-color https://github.com/d3/d3-color\n\nCopyright 2010-2016 Mike Bostock\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without modification,\nare permitted provided that the following conditions are met:\n\n* Redistributions of source code must retain the above copyright notice, this\n  list of conditions and the following disclaimer.\n\n* Redistributions in binary form must reproduce the above copyright notice,\n  this list of conditions and the following disclaimer in the documentation\n  and/or other materials provided with the distribution.\n\n* Neither the name of the author nor the names of contributors may be used to\n  endorse or promote products derived from this software without specific prior\n  written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND\nANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED\nWARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR\nANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES\n(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;\nLOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON\nANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\nSOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.";
 
 (() => {
@@ -1232,8 +1234,8 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
       el.className = (routeFail || seaUnsafe) ? '' : 'ok'; el.style.display = 'block';
       el.textContent = (seaUnsafe ? '⚠ 陸地を避けた経路を作れていません。この線は陸を横切る可能性があります。 ' : '')
         + (onRoute()
-        ? `${seaUnsafe ? '' : '✓ '}この迂回経路上に登録済みの危険ゾーンはありません(余裕${routeInfo ? routeInfo.marginM : routeMargin}m。網・浮きは目視で確認)`
-        : `${seaUnsafe ? '' : '✓ '}この直線上に登録済みの危険ゾーンはありません(網・浮きは目視で確認)`) + failNote;
+        ? `${seaUnsafe ? '' : '✓ '}この迂回経路上に登録済みの危険ゾーンはありません(余裕${routeInfo ? routeInfo.marginM : routeMargin}m)`
+        : `${seaUnsafe ? '' : '✓ '}この直線上に登録済みの危険ゾーンはありません`) + failNote;
       lastAlertKey = '';
       return;
     }
@@ -1249,10 +1251,10 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
     } else {
       const f = fmtDist(c.enterM);
       const eta = boat.sog >= 0.5 ? `(約${fmtDur(c.enterM / boat.sog)}後)` : '';
-      msg = `${mark} ${f.v}${f.u}先で${label}に進入${eta}。${ban ? '進入しないよう針路変更を' : '減速・迂回を検討'}`;
+      msg = `${mark} ${f.v}${f.u}先で${label}に進入${eta}。${ban ? '。針路変更を' : ''}`;
     }
     if (crossings.length > 1) msg += ` ほか${crossings.length - 1}か所`;
-    msg += failNote;
+    if (routeFail) msg += ' ※避ける経路を作れませんでした';
     el.className = ''; el.style.display = 'block'; el.textContent = msg;
 
     const key = c.name + (c.startsInside ? ':in' : '');
@@ -1449,6 +1451,7 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
       </div>`).join('');
     openSheet(`<h3>🛣 ルート(${savedRoutes.length})</h3>${cur}
       <div class="sub" style="margin:12px 0 4px"><b>保存したルート</b></div>${rows || '<p class="sub">まだありません。</p>'}
+      <button class="btn sub" id="rtShare">📤 LINEで共有・取り込み</button>
       <button class="btn sub" id="rtClose">閉じる</button>`);
     if ($('rtSave')) $('rtSave').onclick = () => {
       const r = saveCurrentRoute($('rtName').value);
@@ -1457,9 +1460,171 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
     };
     sheet.querySelectorAll('[data-rcall]').forEach((b) => (b.onclick = () => { recallRoute(b.dataset.rcall); }));
     sheet.querySelectorAll('[data-rdel]').forEach((b) => (b.onclick = () => { savedRoutes = savedRoutes.filter((x) => x.id !== b.dataset.rdel); persistRoutes(); openRoutesSheet(); }));
+    $('rtShare').onclick = () => openShareSheet('routes', openRoutesSheet);
     $('rtClose').onclick = closeSheet;
   }
   $('btnRoutes').onclick = openRoutesSheet;
+
+  // ---- 共有(LINEなどで送る/取り込む): ポイント・ゾーン・ルート ----
+  // 送る内容は「FUNE2:…」で始まる1行の文字列(圧縮+base64)。メッセージごと貼り付けて取り込めます。
+  const SH_MAX_TEXT = 10000; // LINEの1通の上限
+  const r6 = (v) => Math.round(v * 1e6) / 1e6;
+  const b64u = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const unb64u = (t) => { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const s = atob(t); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  async function streamBytes(u8, stream, cap) {
+    const rd = new Blob([u8]).stream().pipeThrough(stream).getReader();
+    const parts = []; let n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (cap && n > cap) { try { rd.cancel(); } catch (e) {} throw new Error('データが大きすぎます'); } parts.push(value); }
+    const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+  }
+  async function encodeShare(obj) {
+    const raw = new TextEncoder().encode(JSON.stringify(obj));
+    try { if (typeof CompressionStream === 'function') return 'FUNE2:' + b64u(await streamBytes(raw, new CompressionStream('deflate-raw'))); } catch (e) { /* 圧縮が使えない端末は無圧縮 */ }
+    return 'FUNE1:' + b64u(raw);
+  }
+  async function decodeShare(text) {
+    if (typeof text !== 'string' || text.length > 3000000) throw new Error('データが大きすぎます');
+    const m = text.match(/FUNE([12]):([A-Za-z0-9_-]+)/);
+    if (!m) throw new Error('船ナビの共有データが見つかりません(「FUNE」で始まる部分を含めて貼り付けてください)');
+    let u8 = unb64u(m[2]);
+    if (m[1] === '2') { if (typeof DecompressionStream !== 'function') throw new Error('この端末では圧縮データを読めません'); u8 = await streamBytes(u8, new DecompressionStream('deflate-raw'), 5000000); }
+    const obj = JSON.parse(new TextDecoder().decode(u8));
+    if (!obj || obj.v !== 1 || !Array.isArray(obj.d) || !SHARE[obj.t]) throw new Error('船ナビの共有データではありません');
+    return obj;
+  }
+  const dupName = (list, nm) => { let n = nm, i = 2; while (list.some((x) => x.name === n)) n = `${nm}(${i++})`; return n; };
+  const SHARE = {
+    points: {
+      label: 'ポイント', where: '「📍 ポイント」',
+      items: () => points.map((p) => ({ id: p.id, name: p.name, meta: p.kind })),
+      pack: (ids) => points.filter((p) => ids.includes(p.id)).map((p) => [p.name, p.kind, r6(p.lat), r6(p.lng)]),
+      unpack(d) {
+        let n = 0, skip = 0;
+        for (const q of d.slice(0, 2000)) {
+          if (!Array.isArray(q)) continue;
+          const c = cleanPoint({ id: '', name: q[0], kind: q[1], lat: q[2], lng: q[3] });
+          if (!c) continue;
+          if (points.some((x) => x.name === c.name && Geo.distanceM(x, c) < 3)) { skip++; continue; }
+          if (points.length >= 2000) break;
+          points.push(c); n++;
+        }
+        if (n) savePoints();
+        return { n, skip };
+      },
+    },
+    zones: {
+      label: 'ゾーン', where: '「🚫 ゾーン」',
+      items: () => userZones.map((f) => ({ id: f.properties.id, name: f.properties.name, meta: f.properties.kind })),
+      pack: (ids) => userZones.filter((f) => ids.includes(f.properties.id)).map((f) => ({ n: f.properties.name, k: f.properties.kind, c: f.geometry.coordinates.map((r) => r.map((q) => [r6(q[0]), r6(q[1])])) })),
+      unpack(d) {
+        let n = 0, skip = 0;
+        for (const q of d.slice(0, MAX_ZONES)) {
+          if (!q || typeof q !== 'object') continue;
+          const z = cleanZone({ properties: { id: newId(), name: q.n, kind: q.k }, geometry: { type: 'Polygon', coordinates: q.c } });
+          if (!z) continue;
+          const f0 = z.geometry.coordinates[0][0];
+          if (userZones.some((x) => x.properties.name === z.properties.name && x.geometry.coordinates[0][0][0] === f0[0] && x.geometry.coordinates[0][0][1] === f0[1])) { skip++; continue; }
+          if (userZones.length >= MAX_ZONES) break;
+          userZones.push(z); n++;
+        }
+        if (n) saveZones();
+        return { n, skip };
+      },
+    },
+    routes: {
+      label: 'ルート', where: '「🛣 ルート」',
+      items: () => savedRoutes.map((r) => ({ id: r.id, name: r.name, meta: `目的地: ${r.dest.name} ・ 中継点${r.relays.length}` })),
+      pack: (ids) => savedRoutes.filter((r) => ids.includes(r.id)).map((r) => ({ n: r.name, dn: r.dest.name, d: [r6(r.dest.lat), r6(r.dest.lng)], r: r.relays.map((q) => [r6(q.lat), r6(q.lng)]) })),
+      unpack(d) {
+        let n = 0, skip = 0;
+        for (const q of d.slice(0, MAX_ROUTES)) {
+          if (!q || !Array.isArray(q.d)) continue;
+          const c = cleanRoute({ id: '', name: q.n, saved: Date.now(), dest: { lat: q.d[0], lng: q.d[1], name: q.dn }, relays: (Array.isArray(q.r) ? q.r : []).map((x) => (Array.isArray(x) ? { lat: x[0], lng: x[1] } : null)) });
+          if (!c) continue;
+          const same = savedRoutes.find((x) => x.name === c.name);
+          if (same && Geo.distanceM(same.dest, c.dest) < 3 && same.relays.length === c.relays.length && same.relays.every((r, i) => Geo.distanceM(r, c.relays[i]) < 3)) { skip++; continue; }
+          if (savedRoutes.length >= MAX_ROUTES) break;
+          c.name = dupName(savedRoutes, c.name);
+          savedRoutes.unshift(c); n++;
+        }
+        if (n) persistRoutes();
+        return { n, skip };
+      },
+    },
+  };
+  async function buildShareText(kind, ids) {
+    const S = SHARE[kind];
+    const d = S.pack(ids);
+    if (!d.length) return { text: '', count: 0 };
+    const code = await encodeShare({ v: 1, t: kind, d });
+    const url = location.href.split('#')[0].split('?')[0];
+    const text = `【船ナビ】${S.label} ${d.length}件を共有します\n受け取る人は、船ナビ(${url})を開き、${S.where}→「共有・取り込み」に、このメッセージ全体を貼り付けて「取り込む」を押してください。\n${code}`;
+    return { text, count: d.length };
+  }
+  async function importShareText(text) {
+    const obj = await decodeShare(text);
+    const r = SHARE[obj.t].unpack(obj.d);
+    return { kind: obj.t, label: SHARE[obj.t].label, ...r };
+  }
+  function openShareSheet(kind, back) {
+    const S = SHARE[kind];
+    const items = S.items();
+    let text = '';
+    openSheet(`
+      <h3>📤 ${S.label}の共有・取り込み</h3>
+      <div class="sub" style="margin:2px 0"><b>送る</b>(送りたいものにチェック)</div>
+      ${items.length ? `<button class="btn sub" id="shAll">すべて選ぶ / 外す</button>` : ''}
+      ${items.map((it, i) => `<label class="row" style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-sh="${i}" checked style="width:22px;height:22px"><div class="grow"><div class="nm">${esc(it.name)}</div><div class="meta">${esc(it.meta)}</div></div></label>`).join('') || `<p class="sub">送れる${S.label}がありません。</p>`}
+      <p class="sub" id="shInfo"></p>
+      <button class="btn" id="shSend" disabled>📨 LINEなどで送る</button>
+      <button class="btn sub" id="shCopy" disabled>コピー</button>
+      <div class="sub" style="margin:14px 0 2px"><b>取り込む</b>(もらったメッセージを貼り付け)</div>
+      <textarea id="shIn" placeholder="LINEでもらったメッセージを、ここに貼り付けます"></textarea>
+      <button class="btn sub" id="shPaste">クリップボードから貼り付け</button>
+      <p class="sub" id="shMsg"></p>
+      <button class="btn" id="shGo">取り込む</button>
+      <button class="btn sub" id="shBack">戻る</button>`);
+    const boxes = [...sheet.querySelectorAll('[data-sh]')];
+    let seq = 0;
+    const refreshText = async () => {
+      const mine = ++seq;
+      const ids = boxes.filter((b) => b.checked).map((b) => items[+b.dataset.sh].id);
+      $('shSend').disabled = true; $('shCopy').disabled = true;
+      let r = { text: '', count: 0 };
+      try { r = await buildShareText(kind, ids); } catch (e) { $('shInfo').textContent = '作成できません: ' + e.message; return; }
+      if (mine !== seq) return;
+      text = r.text;
+      if (!r.count) { $('shInfo').textContent = '送るものを選んでください'; return; }
+      const over = text.length > SH_MAX_TEXT;
+      $('shInfo').textContent = `${r.count}件 ・ ${text.length}文字${over ? ` ⚠ LINEの1通の上限(${SH_MAX_TEXT}文字)を超えています。件数を減らして、数回に分けて送ってください` : ''}`;
+      $('shSend').disabled = over; $('shCopy').disabled = false;
+    };
+    boxes.forEach((b) => (b.onchange = refreshText));
+    if ($('shAll')) $('shAll').onclick = () => { const any = boxes.some((b) => !b.checked); boxes.forEach((b) => (b.checked = any)); refreshText(); };
+    refreshText();
+    $('shSend').onclick = async () => {
+      if (!text) return;
+      try {
+        if (navigator.share) { await navigator.share({ text }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      location.href = 'https://line.me/R/msg/text/?' + encodeURIComponent(text); // 共有メニューが使えない端末は、LINEを直接開く
+    };
+    $('shCopy').onclick = async () => {
+      try { await navigator.clipboard.writeText(text); $('shMsg').textContent = 'コピーしました。LINEなどに貼り付けて送ってください'; }
+      catch (e) { $('shMsg').textContent = 'コピーできませんでした'; }
+    };
+    $('shPaste').onclick = async () => {
+      try { $('shIn').value = await navigator.clipboard.readText(); } catch (e) { $('shMsg').textContent = '貼り付けできませんでした。入力欄を長押しして「貼り付け」を選んでください'; }
+    };
+    $('shGo').onclick = async () => {
+      try {
+        const r = await importShareText($('shIn').value);
+        $('shMsg').textContent = `${r.label}を${r.n}件取り込みました${r.skip ? `(同じものが ${r.skip}件 あったので省きました)` : ''}${r.kind !== kind ? `。種類は「${r.label}」です` : ''}`;
+        if (r.n) { $('shIn').value = ''; }
+      } catch (e) { $('shMsg').textContent = '取り込めません: ' + e.message; }
+    };
+    $('shBack').onclick = back;
+  }
 
   // ---- 中継点(ここを通る点。最大100点) ----
   function relayChanged() {
@@ -1869,8 +2034,15 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
     if (!sim) return;
     clearInterval(sim.timer); sim = null;
     $('simbar').style.display = 'none';
-    leaveDemo(); refresh();
+    // 途中で終了しても、自船はその場に残す(GPSに戻すのは、右下の「デモ位置」をタップしたとき)
+    if (boat) boat = { ...boat, sog: 5 / KT };
+    via = []; routeInfo = null; routeFail = ''; failCtx = null; driftCtx = null; needRoute = true;
+    gpsState = 'デモ位置'; refresh();
   }
+  $('demoBadge').onclick = () => {
+    if (sim) return;
+    leaveDemo(); via = []; routeInfo = null; routeFail = ''; failCtx = null; driftCtx = null; needRoute = true; refresh();
+  };
   function simTick() {
     if (!sim) return;
     const now = performance.now();
@@ -1993,10 +2165,6 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
   function renderPoints() { const s = map.getSource && map.getSource('points'); if (s) s.setData(pointsGeoJSON()); }
 
   $('btnPoints').onclick = () => {
-    if (!points.length) {
-      toastSheet('登録ポイントはまだありません', '地図を長押しして「ポイントとして保存」を選ぶと、港・漁場・釣りポイントなどを登録できます。登録したポイントはここから目的地に選べます。');
-      return;
-    }
     const rows = points.map((p) => {
       const dd = boat ? fmtDist(Geo.distanceM(boat, p)) : null;
       return { p, dd };
@@ -2004,11 +2172,12 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
     openSheet(`<h3>登録ポイント(${points.length})</h3>` + rows.map(({ p, dd }) => `
       <div class="row">
         <div class="grow"><div class="nm">${esc(p.name)}</div><div class="meta">${esc(p.kind)}${dd ? ` ・ ${dd.v}${dd.u}` : ''}</div></div>
-        <button class="go" data-go="${p.id}">目的地</button>
-        <button class="del" data-del="${p.id}">削除</button>
-      </div>`).join('') + `<button class="btn sub" id="lClose">閉じる</button>`);
+        <button class="go" data-go="${esc(p.id)}">目的地</button>
+        <button class="del" data-del="${esc(p.id)}">削除</button>
+      </div>`).join('') + (points.length ? '' : '<p class="sub">まだありません。地図を長押しして「ポイントとして保存」を選ぶと、港・漁場・釣りポイントなどを登録できます。</p>') + `<button class="btn sub" id="lShare">📤 LINEで共有・取り込み</button><button class="btn sub" id="lClose">閉じる</button>`);
     sheet.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { const p = points.find((x) => x.id === b.dataset.go); setDest(p.lat, p.lng, p.name); }));
     sheet.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => openPointSheet(points.find((x) => x.id === b.dataset.del))));
+    $('lShare').onclick = () => openShareSheet('points', () => $('btnPoints').onclick());
     $('lClose').onclick = closeSheet;
   };
 
@@ -2213,7 +2382,8 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
           <button class="del" data-edit="${esc(f.properties.id)}" style="background:#e6edf5;color:#0b2a4a">編集</button>
         </div>`).join('') || '<p class="sub">ゾーンはまだありません。</p>'}
       ${hidden.length ? hidden.map((f) => `<div class="row"><div class="grow"><div class="nm" style="opacity:.6">${esc(f.properties.name)}</div><div class="meta">非表示中</div></div><button class="go" data-show="${esc(f.properties.name)}">表示する</button></div>`).join('') : ''}
-      <button class="btn sub" id="zIO">📋 書き出し / 取り込み</button>
+      <button class="btn sub" id="zShare">📤 LINEで共有・取り込み</button>
+      <button class="btn sub" id="zIO">📋 GeoJSONで書き出し / 取り込み</button>
       <button class="btn sub" id="zClose2">閉じる</button>`);
     $('zDraw').onclick = () => startDraw([]);
     sheet.querySelectorAll('[data-see]').forEach((b) => (b.onclick = () => {
@@ -2222,6 +2392,7 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
     }));
     sheet.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => openZoneSheet(zs.find((x) => x.properties.id === b.dataset.edit).properties)));
     sheet.querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => { hiddenBuiltin = hiddenBuiltin.filter((n) => n !== b.dataset.show); saveZones(); openZonesSheet(); }));
+    $('zShare').onclick = () => openShareSheet('zones', openZonesSheet);
     $('zIO').onclick = openZoneIOSheet;
     $('zClose2').onclick = closeSheet;
   }
@@ -2319,15 +2490,30 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
     const wl = async () => { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {} };
     wl(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && started) wl(); });
     startGPS();
+    initBackGuard();
     refresh();
   };
+
+  // 戻るボタン: 1回目は案内だけ(シートが開いていれば閉じる)。3秒以内にもう一度押すと終了
+  let backArmedAt = 0, backInit = false, backTimer = null;
+  function initBackGuard() {
+    if (backInit) return; backInit = true;
+    try { history.replaceState({ base: 1 }, ''); history.pushState({ guard: 1 }, ''); } catch (e) { return; }
+    window.addEventListener('popstate', () => {
+      try { history.pushState({ guard: 1 }, ''); } catch (e) {}
+      if (sheet.style.display === 'block') { closeSheet(); return; }
+      if (Date.now() - backArmedAt < 3000) { backArmedAt = 0; $('bToast').style.display = 'none'; window.__leaving = true; history.go(-2); return; }
+      backArmedAt = Date.now();
+      $('bToast').style.display = 'block'; clearTimeout(backTimer); backTimer = setTimeout(() => { $('bToast').style.display = 'none'; }, 3000);
+    });
+  }
 
   // 速度から到着予想などを定期更新
   setInterval(() => { if (started && boat && dest) refresh(); }, 2000);
   window.addEventListener('resize', () => refresh());
 
   // テスト用フック
-  window.__nav = { startNav, stopNav, get navOn() { return navOn; }, project: (lng, lat) => map.project([lng, lat]), get state() { return { boat, dest, demo, gpsState, points, userZones, drawing, via, routeInfo, routeFail, routeSearches, autoRoute, seaOn, seaStatus, seaNote, seaCfg: { ...seaCfg }, relays: relays.map((r) => ({ ...r })), mask: lastMask && { w: lastMask.w, h: lastMask.h, cell: lastMask.cell, z: lastMask.z, sea: lastMask.sea, textCells: lastMask.textCells }, sim: sim && { kt: sim.kt, x: sim.x, paused: sim.paused, arrived: sim.arrived } }; }, setDest, placeDemoBoat, refresh, importZones, startSim, stopSim, addRelay, removeRelay, saveCurrentRoute, recallRoute, say, get savedRoutes() { return savedRoutes; } };
+  window.__nav = { startNav, stopNav, get navOn() { return navOn; }, project: (lng, lat) => map.project([lng, lat]), get state() { return { boat, dest, demo, gpsState, points, userZones, drawing, via, routeInfo, routeFail, routeSearches, autoRoute, seaOn, seaStatus, seaNote, seaCfg: { ...seaCfg }, relays: relays.map((r) => ({ ...r })), mask: lastMask && { w: lastMask.w, h: lastMask.h, cell: lastMask.cell, z: lastMask.z, sea: lastMask.sea, textCells: lastMask.textCells }, sim: sim && { kt: sim.kt, x: sim.x, paused: sim.paused, arrived: sim.arrived } }; }, setDest, placeDemoBoat, refresh, importZones, buildShareText, importShareText, openShareSheet, startSim, stopSim, addRelay, removeRelay, saveCurrentRoute, recallRoute, say, get savedRoutes() { return savedRoutes; } };
 })();
 </script>
 </body>
