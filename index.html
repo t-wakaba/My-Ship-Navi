@@ -21,12 +21,23 @@
   .cell b i { font-size:11px; font-style:normal; opacity:.75; margin-left:1px; }
   #statusline { display:flex; justify-content:space-between; align-items:center; font-size:11px; margin-top:4px; opacity:.9; gap:8px; }
   #destname { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #clearDest { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:12px; padding:3px 10px; font-size:12px; display:none; }
+  #statusline .btns { display:flex; gap:6px; flex:none; }
+  #clearDest, #findRoute { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:12px; padding:3px 10px; font-size:12px; display:none; }
+  #findRoute { background:#16794a; font-weight:700; }
+  #findRoute.on { background:#0a66ff; }
   #alert { position:absolute; left:8px; right:8px; z-index:6; display:none; background:var(--red); color:#fff; border-radius:10px; padding:10px 12px; font-weight:700; font-size:15px; box-shadow:0 2px 10px rgba(0,0,0,.35); line-height:1.4; }
   #alert.ok { background:#16794a; }
   #bar { position:absolute; left:0; right:0; bottom:0; display:flex; gap:8px; padding:8px 10px calc(env(safe-area-inset-bottom) + 8px); background:rgba(255,255,255,.96); z-index:5; box-shadow:0 -2px 8px rgba(0,0,0,.18); }
   #bar button { flex:1; border:0; border-radius:12px; padding:13px 4px; font-size:15px; font-weight:700; background:var(--navy); color:#fff; }
   #bar button.sub { background:#e6edf5; color:var(--navy); }
+  #simbar { position:absolute; left:8px; right:8px; bottom:calc(env(safe-area-inset-bottom) + 112px); z-index:6; display:none; align-items:center; gap:6px; padding:7px 8px; background:rgba(255,244,214,.98); border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.3); }
+  #actbar { position:absolute; left:8px; right:8px; bottom:calc(env(safe-area-inset-bottom) + 66px); z-index:6; display:none; gap:8px; }
+  #actbar button { flex:1; border:0; border-radius:12px; padding:13px 6px; font-size:15px; font-weight:800; background:#fff7dc; color:var(--navy); box-shadow:0 2px 10px rgba(0,0,0,.3); }
+  #actbar button.go { background:#0a7d3b; color:#fff; }
+  #actbar button.stop { background:#c62a1f; color:#fff; }
+  #simbar .msg { flex:1; min-width:0; font-size:12px; font-weight:700; line-height:1.3; }
+  #simbar button { border:0; border-radius:10px; padding:10px 11px; font-size:15px; font-weight:800; background:var(--navy); color:#fff; }
+  #simbar button.sub { background:#e6edf5; color:var(--navy); }
   #demoBadge { position:absolute; right:8px; bottom:calc(env(safe-area-inset-bottom) + 76px); z-index:5; background:#ffb400; color:#222; font-weight:800; font-size:12px; border-radius:8px; padding:4px 8px; display:none; }
   /* シート */
   #scrim { position:absolute; inset:0; background:rgba(0,0,0,.4); z-index:20; display:none; }
@@ -46,7 +57,16 @@
   .row .del { background:#fde8e7; color:var(--red); }
   .tog { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid #e3e9ef; font-size:16px; }
   .tog input { width:24px; height:24px; }
-  #bar button { font-size:14px; padding:13px 2px; }
+  #turn { position:absolute; left:8px; right:8px; z-index:5; display:none; align-items:center; gap:12px; padding:10px 14px; background:rgba(16,32,47,.94); color:#fff; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,.4); }
+  #turn .ar { flex:none; width:58px; height:58px; border-radius:50%; background:#fff; color:#10202f; display:flex; align-items:center; justify-content:center; font-size:38px; line-height:1; font-weight:900; }
+  #turn .ar span { display:block; transition:transform .25s; }
+  #turn b { display:block; font-size:28px; line-height:1.15; }
+  #turn small { display:block; font-size:16px; opacity:.9; margin-top:2px; }
+  #turn.now { background:rgba(180,40,20,.96); }
+  .relayMk { width:28px; height:28px; border-radius:50%; background:#7a3cff; color:#fff; border:3px solid #fff; box-shadow:0 1px 6px rgba(0,0,0,.5); font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; cursor:grab; }
+  .tog select { max-width:58%; font-size:15px; padding:6px; border:1px solid #c5d0db; border-radius:8px; background:#fff; }
+  #bar button { font-size:12.5px; padding:13px 1px; white-space:nowrap; }
+  #bar { gap:5px; }
   #drawbar { position:absolute; left:0; right:0; bottom:0; z-index:6; display:none; gap:8px; align-items:center; padding:8px 10px calc(env(safe-area-inset-bottom) + 8px); background:rgba(255,244,214,.98); box-shadow:0 -2px 8px rgba(0,0,0,.25); }
   #drawbar .msg { flex:1; font-size:13px; font-weight:700; line-height:1.3; }
   #drawbar button { border:0; border-radius:12px; padding:12px 12px; font-size:14px; font-weight:800; background:var(--navy); color:#fff; }
@@ -80,10 +100,19 @@
     <div class="cell"><small>速度</small><b id="vSog">--<i>kt</i></b></div>
     <div class="cell"><small>到着予想</small><b id="vEta">--</b></div>
   </div>
-  <div id="statusline"><span id="destname">目的地: 未設定(地図を長押し)</span><button id="clearDest">解除</button></div>
+  <div id="statusline"><span id="destname">目的地: 未設定(地図を長押し)</span><span class="btns"><button id="findRoute">🧭 避ける経路</button><button id="clearDest">解除</button></span></div>
 </div>
 <div id="alert"></div>
+<div id="turn"><div class="ar"><span id="turnAr">⬆</span></div><div><b id="turnMain"></b><small id="turnSub"></small></div></div>
 <div id="demoBadge">デモ位置</div>
+<div id="actbar"><button id="actSim">🧪 シミュレーション開始</button><button id="actNav" class="go">▶ ナビ開始</button></div>
+<div id="simbar">
+  <div class="msg" id="simMsg"></div>
+  <button id="simPlay" aria-label="再生/一時停止">❚❚</button>
+  <button class="sub" id="simFast" aria-label="倍速を切り替え">×10</button>
+  <button class="sub" id="simCfg" aria-label="シミュレーション設定">⚙</button>
+  <button class="sub" id="simStop" aria-label="シミュレーション終了">終了</button>
+</div>
 <div id="drawbar">
   <div class="msg" id="drawMsg">頂点を地図でタップ</div>
   <button class="sub" id="drawUndo">戻す</button>
@@ -94,6 +123,7 @@
 <div id="bar">
   <button id="btnPoints">📍 ポイント</button>
   <button id="btnZones">🚫 ゾーン</button>
+  <button id="btnRoutes">🛣 ルート</button>
   <button id="btnLocate" class="sub">🎯 自船へ</button>
   <button id="btnLayers" class="sub">🗺 地図</button>
 </div>
@@ -107,6 +137,8 @@
     <li>地図を<b>長押し</b>して目的地を指定</li>
     <li>登録した<b>ポイント</b>からも選べます</li>
     <li>自船と目的地を<b>直線</b>で結び、危険ゾーンを横切るなら警告します</li>
+    <li>目的地を決めると、危険ゾーンと<b>陸地を避ける経路を自動で作ります</b>(陸地は地図の色から判定。浅瀬は考慮しません)。「🧭」で、余裕の距離を変えられます</li>
+    <li>目的地を決めると、画面下に<b>「🧪 シミュレーション開始」「▶ ナビ開始/■ ナビ中止」</b>が出ます(ナビ開始で、曲がる案内と音声が始まります)</li>
   </ul>
   <div class="warn">
     ⚠️ これは航海用ではありません。補助表示です。<br>
@@ -357,14 +389,532 @@ const Geo = (() => {
     return ring;
   }
 
-  return { distanceM, bearingDeg, lineZoneCrossings, splitRoute, zonesContaining, circleRing };
+  // ---- 危険ゾーンを避ける経路探索(可視グラフ + A*) ----
+  const ptSegDist = (p, a, b) => {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const l2 = dx * dx + dy * dy;
+    let t = l2 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+  };
+  const segSegDist = (p, p2, q, q2) =>
+    segIntersectT(p, p2, q, q2) !== null
+      ? 0
+      : Math.min(ptSegDist(p, q, q2), ptSegDist(p2, q, q2), ptSegDist(q, p, p2), ptSegDist(q2, p, p2));
+
+  const MAX_ROUTE_VERTS = 800;
+
+  // a から b まで、ゾーンの外周から marginM 以上離れて進む最短経路を探す。
+  // ・ゾーンは「外周リングの内側すべて」を避ける(穴の中も避ける=安全側)。
+  // ・陸地・浅瀬などは地図データがないため考慮しない(ゾーンとして描いてあれば避ける)。
+  // 戻り値: { ok, waypoints:[{lat,lng}], lengthM, directM, startNear:[名前], goalNear:[名前], marginM }
+  //         失敗時 { ok:false, reason }
+  function findRoute(a, b, features, opts = {}) {
+    const margin = opts.marginM != null ? opts.marginM : 100;
+    const directM = distanceM(a, b);
+    const ref = { lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2 };
+    const S = toXY(a, ref);
+    const G = toXY(b, ref);
+    const same = (p, q) => Math.abs(p.x - q.x) < 1e-6 && Math.abs(p.y - q.y) < 1e-6;
+    if (directM < 1) return { ok: true, waypoints: [], lengthM: directM, directM, startNear: [], goalNear: [], marginM: margin };
+
+    // 探索範囲(出発地と目的地を囲む箱を広げたもの)にかかるゾーンだけを対象にする
+    const pad = Math.max(3000, directM) + margin;
+    const box = {
+      x0: Math.min(S.x, G.x) - pad, x1: Math.max(S.x, G.x) + pad,
+      y0: Math.min(S.y, G.y) - pad, y1: Math.max(S.y, G.y) + pad,
+    };
+    const polys = [];
+    let verts = 0;
+    for (const f of features) {
+      const name = (f.properties && f.properties.name) || '危険区域';
+      for (const poly of polygonsOf(f.geometry)) {
+        if (!poly.length) continue;
+        const ring = poly[0].map(([lng, lat]) => toXY({ lat, lng }, ref));
+        if (ring.length > 1 && same(ring[0], ring[ring.length - 1])) ring.pop();
+        if (ring.length < 3) continue;
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        for (const p of ring) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+        if (x1 < box.x0 || x0 > box.x1 || y1 < box.y0 || y0 > box.y1) continue;
+        verts += ring.length;
+        polys.push({ name, ring, x0, x1, y0, y1 });
+      }
+    }
+    if (verts > MAX_ROUTE_VERTS) return { ok: false, reason: `この範囲のゾーンの頂点が多すぎます(${verts}個。上限${MAX_ROUTE_VERTS}個)` };
+
+    const dRing = (pt, ring) => {
+      let m = Infinity;
+      for (let i = 0; i < ring.length; i++) m = Math.min(m, ptSegDist(pt, ring[i], ring[(i + 1) % ring.length]));
+      return m;
+    };
+    const need = margin * 0.97; // 計算誤差を見込んだ最低距離
+    // 点 pt が、(exempt以外の)どのゾーンからも need 以上離れているか
+    const pointClear = (pt) => {
+      for (const P of polys) {
+        if (pt.x < P.x0 - margin || pt.x > P.x1 + margin || pt.y < P.y0 - margin || pt.y > P.y1 + margin) continue;
+        if (pointInRings(pt, [P.ring]) || dRing(pt, P.ring) < need) return false;
+      }
+      return true;
+    };
+    // 出発地・目的地が区域の中/すぐそばにある場合の扱い(区域ごと)
+    //  ・中にある: そこから出る/入るために、境界をまたぐのは1回まで許す(距離の余裕は問わない)
+    //  ・外だが余裕内にある: 区域に触れないこと、いまより近づかないことを条件にする
+    //    (区域を丸ごと免除すると、区域を横切る直線を許してしまう)
+    const stat = (pt) => polys.map((P) => ({ inside: pointInRings(pt, [P.ring]), d: dRing(pt, P.ring) }));
+    const stS = stat(S);
+    const stG = stat(G);
+    const nearIdx = (st) => { const o = []; st.forEach((x, k) => { if (x.inside || x.d < need) o.push(k); }); return o; };
+    const exS = new Set(nearIdx(stS));
+    const exG = new Set(nearIdx(stG));
+
+    // 線分 p-q が、どのゾーンにも触れず(必要な余裕を保って)通れるか。endS/endG は p-q が出発地/目的地につながる辺か
+    const segClear = (p, q, endS, endG) => {
+      const sx0 = Math.min(p.x, q.x) - margin, sx1 = Math.max(p.x, q.x) + margin;
+      const sy0 = Math.min(p.y, q.y) - margin, sy1 = Math.max(p.y, q.y) + margin;
+      for (let k = 0; k < polys.length; k++) {
+        const P = polys[k];
+        if (P.x1 < sx0 || P.x0 > sx1 || P.y1 < sy0 || P.y0 > sy1) continue;
+        let needK = need, allow = 0;
+        if (endS && exS.has(k)) { if (stS[k].inside) allow++; else needK = Math.min(needK, stS[k].d * 0.98); }
+        if (endG && exG.has(k)) { if (stG[k].inside) allow++; else needK = Math.min(needK, stG[k].d * 0.98); }
+        const r = P.ring;
+        if (allow > 0) {
+          const ts = [];
+          for (let i = 0; i < r.length; i++) {
+            const t = segIntersectT(p, q, r[i], r[(i + 1) % r.length]);
+            if (t !== null && !ts.some((u) => Math.abs(u - t) < 1e-6)) ts.push(t);
+          }
+          if (ts.length > allow) return false;
+          // 区域の中を進む長さは、いちばん近い境界までの距離程度に限る(区域の中を長く横切らせない)
+          if (allow === 1 && ts.length === 1) {
+            const sInside = endS && exS.has(k) && stS[k].inside;
+            const d0 = sInside ? stS[k].d : stG[k].d;
+            const insideEnd = sInside ? S : G;
+            const L = Math.hypot(q.x - p.x, q.y - p.y);
+            const inLen = (p === insideEnd ? ts[0] : 1 - ts[0]) * L;
+            if (inLen > Math.max(1.6 * d0, d0 + 60)) return false;
+          }
+          continue;
+        }
+        for (let i = 0; i < r.length; i++) {
+          if (segSegDist(p, q, r[i], r[(i + 1) % r.length]) < needK) return false;
+        }
+      }
+      return true;
+    };
+
+    // 各ゾーンの頂点を、外側へ margin だけ膨らませた点を経由点の候補にする
+    const nodes = [S, G];
+    for (const P of polys) {
+      const ring = P.ring;
+      const n = ring.length;
+      let area = 0;
+      for (let i = 0; i < n; i++) area += cross(ring[i], ring[(i + 1) % n]);
+      const ccw = area > 0;
+      const unit = (u, v) => { const l = Math.hypot(v.x - u.x, v.y - u.y); return l < 1e-9 ? null : { x: (v.x - u.x) / l, y: (v.y - u.y) / l }; };
+      const outN = (e) => (ccw ? { x: e.y, y: -e.x } : { x: -e.y, y: e.x });
+      for (let i = 0; i < n; i++) {
+        const p0 = ring[(i - 1 + n) % n], p1 = ring[i], p2 = ring[(i + 1) % n];
+        const e1 = unit(p0, p1), e2 = unit(p1, p2);
+        if (!e1 || !e2) continue;
+        const n1 = outN(e1), n2 = outN(e2);
+        let bx = n1.x + n2.x, by = n1.y + n2.y;
+        const bl = Math.hypot(bx, by);
+        let cand;
+        if (bl < 1e-6) {
+          cand = { x: p1.x + e1.x * margin * 1.1, y: p1.y + e1.y * margin * 1.1 }; // 針のように鋭い折り返し
+        } else {
+          bx /= bl; by /= bl;
+          const L = (margin * 1.02) / Math.max(bx * n1.x + by * n1.y, 1 / 6);
+          cand = { x: p1.x + bx * L, y: p1.y + by * L };
+        }
+        if (pointClear(cand)) nodes.push(cand);
+      }
+    }
+
+    // 出発地/目的地が区域の中にあるときは、いちばん近い境界から外へ出る(入る)点を候補に加える
+    const exitNode = (pt, P) => {
+      let best = null, bd = Infinity;
+      for (let i = 0; i < P.ring.length; i++) {
+        const a0 = P.ring[i], b0 = P.ring[(i + 1) % P.ring.length];
+        const dx = b0.x - a0.x, dy = b0.y - a0.y, l2 = dx * dx + dy * dy;
+        let t = l2 ? ((pt.x - a0.x) * dx + (pt.y - a0.y) * dy) / l2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        const c = { x: a0.x + t * dx, y: a0.y + t * dy };
+        const d = Math.hypot(c.x - pt.x, c.y - pt.y);
+        if (d < bd) { bd = d; best = c; }
+      }
+      if (!best || bd < 1e-6) return null;
+      const ux = (best.x - pt.x) / bd, uy = (best.y - pt.y) / bd;
+      return { x: best.x + ux * margin * 1.02, y: best.y + uy * margin * 1.02 };
+    };
+    for (const k of exS) if (stS[k].inside) { const e = exitNode(S, polys[k]); if (e && pointClear(e)) nodes.push(e); }
+    for (const k of exG) if (stG[k].inside) { const e = exitNode(G, polys[k]); if (e && pointClear(e)) nodes.push(e); }
+
+    // A*(辺の可否は、必要になった時だけ調べる)
+    const N = nodes.length;
+    const gC = new Float64Array(N).fill(Infinity);
+    const prev = new Int32Array(N).fill(-1);
+    const closed = new Uint8Array(N);
+    const inOpen = new Uint8Array(N);
+    const h = (i) => Math.hypot(nodes[i].x - G.x, nodes[i].y - G.y);
+    gC[0] = 0; inOpen[0] = 1;
+    while (true) {
+      let u = -1, best = Infinity;
+      for (let i = 0; i < N; i++) if (inOpen[i] && !closed[i] && gC[i] + h(i) < best) { best = gC[i] + h(i); u = i; }
+      if (u < 0) return { ok: false, reason: '危険ゾーンを避けて目的地に行ける経路が見つかりません(余裕を小さくするか、ゾーンを見直してください)' };
+      if (u === 1) break;
+      closed[u] = 1;
+      for (let v = 0; v < N; v++) {
+        if (closed[v] || v === u) continue;
+        const w = Math.hypot(nodes[u].x - nodes[v].x, nodes[u].y - nodes[v].y);
+        if (gC[u] + w >= gC[v] - 1e-9) continue;
+        if (!segClear(nodes[u], nodes[v], u === 0 || v === 0, u === 1 || v === 1)) continue;
+        gC[v] = gC[u] + w; prev[v] = u; inOpen[v] = 1;
+      }
+    }
+    const idx = [];
+    for (let i = 1; i !== -1; i = prev[i]) idx.push(i);
+    idx.reverse(); // 0(出発)…1(到着)
+    const back = (p) => ({ lat: ref.lat + deg(p.y / R), lng: ref.lng + deg(p.x / (R * Math.cos(rad(ref.lat)))) });
+    const waypoints = idx.slice(1, -1).map((i) => back(nodes[i]));
+    const chain = [a, ...waypoints, b];
+    let lengthM = 0;
+    for (let i = 0; i < chain.length - 1; i++) lengthM += distanceM(chain[i], chain[i + 1]);
+    return {
+      ok: true, waypoints, lengthM, directM, marginM: margin,
+      startNear: [...exS].map((k) => polys[k].name),
+      goalNear: [...exG].map((k) => polys[k].name),
+      startInside: [...exS].filter((k) => stS[k].inside).map((k) => polys[k].name),
+      goalInside: [...exG].filter((k) => stG[k].inside).map((k) => polys[k].name),
+    };
+  }
+
+  // ---- 陸地・海岸も避ける経路(グリッド探索) ----
+  // mask: { ref:{lat,lng}, x0, y0, cell, w, h, water:Uint8Array(w*h) }
+  //   セル(i,j)の中心は x = x0+(i+.5)*cell, y = y0+(j+.5)*cell(ref を原点とする平面座標[m]、yは北向き)。water[j*w+i]=1 が海。
+  const SQ2 = Math.SQRT2;
+  // 各セルから、seed(1のセル)までの距離(セル単位、チェンファー法)。seed自身は0
+  function chamfer(seed, w, h) {
+    const INF = 1e9, N = w * h, d = new Float32Array(N);
+    for (let k = 0; k < N; k++) d[k] = seed[k] ? 0 : INF;
+    const rl = (k, i, j, c) => { if (i >= 0 && j >= 0 && i < w && j < h) { const v = d[j * w + i] + c; if (v < d[k]) d[k] = v; } };
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * w + i; rl(k, i - 1, j, 1); rl(k, i, j - 1, 1); rl(k, i - 1, j - 1, SQ2); rl(k, i + 1, j - 1, SQ2); }
+    for (let j = h - 1; j >= 0; j--) for (let i = w - 1; i >= 0; i--) { const k = j * w + i; rl(k, i + 1, j, 1); rl(k, i, j + 1, 1); rl(k, i + 1, j + 1, SQ2); rl(k, i - 1, j + 1, SQ2); }
+    return d;
+  }
+  // 陸を分類する。0=海 / 1=陸(広い) / 2=細い陸で、広い陸につながるもの(橋・防波堤・桟橋など) / 3=細い陸で、孤立したもの(文字・記号・小さな岩など)
+  // 細い陸 = 幅が thinM 以下の陸。thinM=0 なら、陸はすべて「広い陸」とみなす
+  function landClasses(mask, thinM) {
+    const { w, h, cell, water } = mask, N = w * h;
+    const cls = new Uint8Array(N);
+    for (let k = 0; k < N; k++) cls[k] = water[k] ? 0 : 1;
+    if (!(thinM > 0)) return cls;
+    const E = Math.max(1, thinM / (2 * cell));       // 細い陸の半幅(セル)
+    const dw = chamfer(water, w, h);                  // 海までの距離
+    const kept = new Uint8Array(N);
+    for (let k = 0; k < N; k++) kept[k] = !water[k] && dw[k] > E ? 1 : 0; // 幅の太い陸の芯
+    const dk = chamfer(kept, w, h);
+    const thin = new Uint8Array(N);
+    for (let k = 0; k < N; k++) if (!water[k] && dk[k] > E) thin[k] = 1; // 芯から離れた陸 = 細い陸
+    // 細い陸のかたまりが、広い陸に接していれば 2、そうでなければ 3
+    const seen = new Uint8Array(N);
+    const st = [];
+    for (let k0 = 0; k0 < N; k0++) {
+      if (!thin[k0] || seen[k0]) continue;
+      const comp = [];
+      let attached = false;
+      seen[k0] = 1; st.push(k0);
+      while (st.length) {
+        const k = st.pop(); comp.push(k);
+        const i = k % w, j = (k - i) / w;
+        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+          if (!di && !dj) continue;
+          const ni = i + di, nj = j + dj;
+          if (ni < 0 || nj < 0 || ni >= w || nj >= h) continue;
+          const nk = nj * w + ni;
+          if (thin[nk]) { if (!seen[nk]) { seen[nk] = 1; st.push(nk); } }
+          else if (!water[nk]) attached = true;
+        }
+      }
+      for (const k of comp) cls[k] = attached ? 2 : 3;
+    }
+    for (let k = 0; k < N; k++) if (!water[k] && !thin[k]) cls[k] = 1;
+    return cls;
+  }
+
+  // 陸地(+周囲1セル)と、余裕内のゾーンは通れない。海岸の近くは、遠回りになってもよいので避ける(通れなくはしない)。
+  // 橋・防波堤のような細い陸は、橋の下を通る場合があるので、通れる扱いにする(強く避け、通る箇所は bridges で知らせる)。
+  // 戻り値は findRoute と同じ形。出発地・目的地が陸/ゾーンの中にあるときは、近い通れる点まで寄せる(snapM)。
+  function seaRouteCore(a, b, mask, features, opts = {}) {
+    const margin = opts.marginM != null ? opts.marginM : 100;
+    const shoreM = opts.shoreM != null ? opts.shoreM : 80;
+    const thinM = opts.thinM != null ? opts.thinM : 120;
+    const bridgeCost = opts.bridgeCost != null ? opts.bridgeCost : 25; // 橋(細い陸)1セルあたりの通りにくさ。大きいほど橋の下を避ける
+    const noBridge = !!opts.noBridge;                                  // true なら、橋の下は通らない
+    const { ref, x0, y0, cell, w, h } = mask;
+    const S = toXY(a, ref);
+    const G = toXY(b, ref);
+    const directM = distanceM(a, b);
+    const N = w * h;
+    const inGrid = (i, j) => i >= 0 && j >= 0 && i < w && j < h;
+    const cellOf = (p) => ({ i: Math.floor((p.x - x0) / cell), j: Math.floor((p.y - y0) / cell) });
+    const cxy = (i, j) => ({ x: x0 + (i + 0.5) * cell, y: y0 + (j + 0.5) * cell });
+    const cs = cellOf(S);
+    const cg = cellOf(G);
+    if (!inGrid(cs.i, cs.j) || !inGrid(cg.i, cg.j)) return { ok: false, reason: '海岸の判定範囲の外に、出発地か目的地があります' };
+
+    const INF = 1e9;
+    const cls = landClasses(mask, thinM);
+    const hardSeed = new Uint8Array(N);
+    for (let k = 0; k < N; k++) hardSeed[k] = cls[k] === 1 ? 1 : 0;
+    const dist = chamfer(hardSeed, w, h); // 広い陸までの距離(セル)
+
+    // ゾーン: 余裕内のセルは通れない。ただし出発地/目的地が中・そばにあるゾーンは、通れるが強く避ける
+    const zoneBlock = new Uint8Array(N);
+    const zoneSoft = new Float32Array(N);
+    const near = { sIn: [], gIn: [], sNear: [], gNear: [] };
+    for (const f of features) {
+      const name = (f.properties && f.properties.name) || '危険区域';
+      for (const poly of polygonsOf(f.geometry)) {
+        if (!poly.length) continue;
+        const ring = poly[0].map(([lng, lat]) => toXY({ lat, lng }, ref));
+        if (ring.length > 1 && Math.abs(ring[0].x - ring[ring.length - 1].x) < 1e-6 && Math.abs(ring[0].y - ring[ring.length - 1].y) < 1e-6) ring.pop();
+        if (ring.length < 3) continue;
+        let bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity;
+        for (const q of ring) { bx0 = Math.min(bx0, q.x); bx1 = Math.max(bx1, q.x); by0 = Math.min(by0, q.y); by1 = Math.max(by1, q.y); }
+        const rd = (pt) => { let m = Infinity; for (let i = 0; i < ring.length; i++) m = Math.min(m, ptSegDist(pt, ring[i], ring[(i + 1) % ring.length])); return m; };
+        const sIn = pointInRings(S, [ring]), gIn = pointInRings(G, [ring]);
+        const sD = sIn ? 0 : rd(S), gD = gIn ? 0 : rd(G);
+        const sNear = sIn || sD < margin * 0.97, gNear = gIn || gD < margin * 0.97;
+        if (sIn) near.sIn.push(name); if (gIn) near.gIn.push(name);
+        if (sNear) near.sNear.push(name); if (gNear) near.gNear.push(name);
+        const soft = sNear || gNear;
+        const reach = margin + cell;
+        const i0 = Math.max(0, Math.floor((bx0 - reach - x0) / cell)), i1 = Math.min(w - 1, Math.floor((bx1 + reach - x0) / cell));
+        const j0 = Math.max(0, Math.floor((by0 - reach - y0) / cell)), j1 = Math.min(h - 1, Math.floor((by1 + reach - y0) / cell));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          const c = cxy(i, j);
+          const inside = pointInRings(c, [ring]);
+          if (!inside && rd(c) >= margin + cell * 0.7) continue;
+          const k = j * w + i;
+          if (soft) zoneSoft[k] = Math.max(zoneSoft[k], inside ? 40 : 5);
+          else zoneBlock[k] = 1;
+        }
+      }
+    }
+
+    // 通りにくさ(1=ふつう)。海岸の近くは高くして、できるだけ沖を通す。細い陸(橋など)は、通れるが強く避ける
+    const cost = new Float32Array(N);
+    for (let k = 0; k < N; k++) {
+      const d = dist[k] >= INF ? Infinity : dist[k] * cell;
+      const pen = d >= shoreM ? 0 : 3 * (1 - d / shoreM) ** 2;
+      cost[k] = 1 + pen + zoneSoft[k] + (cls[k] === 2 ? bridgeCost : cls[k] === 3 ? 12 : 0); // 橋: 1か所あたり、1km前後の遠回りまでなら橋の下を選ぶ
+    }
+
+    const maxR = Math.ceil(300 / cell);
+    const DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1];
+
+    // buf=1: 広い陸の周囲1セルも通れない(通常) / buf=0: 陸そのものだけ通れない(狭い水路の最終手段)
+    // bufD: 広い陸からこの距離(セル)以内は通れない(1.5=通常 / 1.0=狭い水路 / 0=陸そのものだけ)
+    // thinBlock: true なら、橋などの細い陸も通れない(まずは橋なしの経路を探すため)
+    const attempt = (bufD, thinBlock) => {
+      const blocked = new Uint8Array(N);
+      for (let k = 0; k < N; k++) blocked[k] = zoneBlock[k] || cls[k] === 1 || (thinBlock && cls[k] === 2) || (bufD > 0 && dist[k] <= bufD) ? 1 : 0;
+      const snap = (c0, p) => {
+        if (!blocked[c0.j * w + c0.i]) return { i: c0.i, j: c0.j, snapped: false, snapM: 0 };
+        let best = null, bd = Infinity;
+        for (let r = 1; r <= maxR; r++) {
+          for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+            if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue;
+            const i = c0.i + di, j = c0.j + dj;
+            if (!inGrid(i, j) || blocked[j * w + i]) continue;
+            const q = cxy(i, j), d = Math.hypot(q.x - p.x, q.y - p.y);
+            if (d < bd) { bd = d; best = { i, j }; }
+          }
+          if (best && r >= Math.ceil(bd / cell)) break;
+        }
+        return best ? { ...best, snapped: true, snapM: bd } : null;
+      };
+      const ss = snap(cs, S);
+      if (!ss) return { fail: '出発位置の近く(300m以内)に、海上の通れる場所がありません(陸の上、または陸のすぐそばです)' };
+      const gs = snap(cg, G);
+      if (!gs) return { fail: '目的地の近く(300m以内)に、海上の通れる場所がありません(陸の上、または陸のすぐそばです)' };
+
+      const g = new Float64Array(N).fill(Infinity);
+      const prev = new Int32Array(N).fill(-1);
+      const closed = new Uint8Array(N);
+      const sk = ss.j * w + ss.i, gk = gs.j * w + gs.i;
+      const hE = (i, j) => { const dx = Math.abs(i - gs.i), dy = Math.abs(j - gs.j); return (Math.max(dx, dy) + (SQ2 - 1) * Math.min(dx, dy)) * cell; };
+      const hf = [], hk = [];
+      const push = (f, k) => {
+        let n = hf.length; hf.push(f); hk.push(k);
+        while (n > 0) { const pn = (n - 1) >> 1; if (hf[pn] <= f) break; hf[n] = hf[pn]; hk[n] = hk[pn]; n = pn; }
+        hf[n] = f; hk[n] = k;
+      };
+      const pop = () => {
+        const k0 = hk[0], lf = hf.pop(), lk = hk.pop();
+        const n = hf.length;
+        if (n > 0) {
+          let i = 0;
+          while (true) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && hf[c + 1] < hf[c]) c++; if (hf[c] >= lf) break; hf[i] = hf[c]; hk[i] = hk[c]; i = c; }
+          hf[i] = lf; hk[i] = lk;
+        }
+        return k0;
+      };
+      g[sk] = 0; push(hE(ss.i, ss.j), sk);
+      let found = false;
+      while (hf.length) {
+        const k = pop();
+        if (closed[k]) continue;
+        closed[k] = 1;
+        if (k === gk) { found = true; break; }
+        const ci = k % w, cj = (k - ci) / w;
+        for (let d = 0; d < 8; d++) {
+          const ni = ci + DI[d], nj = cj + DJ[d];
+          if (!inGrid(ni, nj)) continue;
+          const nk = nj * w + ni;
+          if (blocked[nk] || closed[nk]) continue;
+          if (d >= 4 && (blocked[cj * w + ni] || blocked[nj * w + ci])) continue;
+          const step = (d >= 4 ? SQ2 : 1) * cell * 0.5 * (cost[k] + cost[nk]);
+          const ng = g[k] + step;
+          if (ng < g[nk]) { g[nk] = ng; prev[nk] = k; push(ng + hE(ni, nj), nk); }
+        }
+      }
+      if (!found) return { fail: '陸地とゾーンを避けて目的地に行ける経路が見つかりません(余裕を小さくするか、ゾーンを見直してください)' };
+
+      const cells = [];
+      for (let k = gk; k !== -1; k = prev[k]) cells.push(k);
+      cells.reverse();
+      const F = cells.map((k) => cxy(k % w, Math.floor(k / w)));
+      if (!ss.snapped) F[0] = S;
+      if (!gs.snapped) F[F.length - 1] = G;
+      const segCost = (p, q) => {
+        const L = Math.hypot(q.x - p.x, q.y - p.y);
+        const n = Math.max(1, Math.ceil(L / (cell * 0.5)));
+        let sum = 0;
+        for (let t = 0; t < n; t++) {
+          const m = (t + 0.5) / n;
+          const i = Math.floor((p.x + (q.x - p.x) * m - x0) / cell), j = Math.floor((p.y + (q.y - p.y) * m - y0) / cell);
+          if (!inGrid(i, j)) return Infinity;
+          const k = j * w + i;
+          if (blocked[k]) return Infinity;
+          sum += cost[k] * (L / n);
+        }
+        return sum;
+      };
+      const pre = [0];
+      for (let i = 1; i < F.length; i++) pre.push(pre[i - 1] + segCost(F[i - 1], F[i]));
+      const out = [F[0]];
+      let at = 0;
+      const lastIdx = F.length - 1;
+      while (at < lastIdx) {
+        let j = Math.min(lastIdx, at + 600);
+        for (; j > at + 1; j--) {
+          const c = segCost(F[at], F[j]);
+          if (c <= (pre[j] - pre[at]) * 1.03 + 1e-6) break;
+        }
+        out.push(F[j]);
+        at = j;
+      }
+      const pts = out.slice();
+      if (!ss.snapped) pts.shift();
+      if (!gs.snapped) pts.pop();
+      return { ok: true, pts, ss, gs };
+    };
+
+    // 橋なし・岸から余裕あり → 橋あり → 狭い水路(岸に近い)の順に、通れる経路を探す
+    let res = null, narrow = false, firstFail = null;
+    // 岸からの余裕(セル数)。通常は1.5セル。「岸から離れる距離の目安」が小さいときは、それに合わせて狭める
+    const bufTop = Math.min(1.5, Math.max(0, (shoreM * 0.75) / cell));
+    const ladder = [...new Set([bufTop >= 0.9 ? bufTop : 0, Math.min(bufTop, 1.0) >= 0.9 ? Math.min(bufTop, 1.0) : 0, 0])];
+    for (const bufD of ladder) {
+      for (const thinBlock of (noBridge ? [true] : [false])) { // 橋の下は、遠回りより優先して使う(コストで抑える)
+        const r1 = attempt(bufD, thinBlock);
+        if (r1.ok) { res = r1; narrow = bufD < bufTop - 1e-9; break; }
+        if (!firstFail) firstFail = r1.fail;
+      }
+      if (res) break;
+    }
+    if (!res) return { ok: false, reason: firstFail };
+
+    const back = (p) => ({ lat: ref.lat + deg(p.y / R), lng: ref.lng + deg(p.x / (R * Math.cos(rad(ref.lat)))) });
+    const waypoints = res.pts.map(back);
+    const chain = [a, ...waypoints, b];
+    let lengthM = 0;
+    for (let i = 0; i < chain.length - 1; i++) lengthM += distanceM(chain[i], chain[i + 1]);
+    // 橋などの細い陸を横切る箇所(まとめて1か所と数える)
+    const bridges = [];
+    const xyChain = [S, ...res.pts, G];
+    for (let i = 0; i < xyChain.length - 1; i++) {
+      const p = xyChain[i], q = xyChain[i + 1];
+      const L = Math.hypot(q.x - p.x, q.y - p.y), n = Math.max(1, Math.ceil(L / (cell * 0.5)));
+      let run = null;
+      for (let t = 0; t <= n; t++) {
+        const x = p.x + ((q.x - p.x) * t) / n, y = p.y + ((q.y - p.y) * t) / n;
+        const ci = Math.floor((x - x0) / cell), cj = Math.floor((y - y0) / cell);
+        const onBridge = inGrid(ci, cj) && cls[cj * w + ci] === 2;
+        if (onBridge) { if (!run) run = { sx: x, sy: y, ex: x, ey: y }; else { run.ex = x; run.ey = y; } }
+        else if (run) { bridges.push(back({ x: (run.sx + run.ex) / 2, y: (run.sy + run.ey) / 2 })); run = null; }
+      }
+      if (run) bridges.push(back({ x: (run.sx + run.ex) / 2, y: (run.sy + run.ey) / 2 }));
+    }
+    return {
+      ok: true, waypoints, lengthM, directM, marginM: margin, sea: true, narrow, bridges,
+      startSnapM: res.ss.snapM, goalSnapM: res.gs.snapM,
+      startNear: near.sNear, goalNear: near.gNear, startInside: near.sIn, goalInside: near.gIn,
+    };
+  }
+
+  // 幅1セルの細い陸(線や点の描き込み・水路の縁取りなど)を海にする。狭い水路が線でふさがれて見える場合の、最後の手段
+  function closeThin(mask) {
+    const { w, h, water } = mask, out = Uint8Array.from(water);
+    const W = (i, j) => i >= 0 && j >= 0 && i < w && j < h && water[j * w + i] === 1;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      if (water[j * w + i]) continue;
+      if ((W(i - 1, j) && W(i + 1, j)) || (W(i, j - 1) && W(i, j + 1)) || (W(i - 1, j - 1) && W(i + 1, j + 1)) || (W(i + 1, j - 1) && W(i - 1, j + 1))) out[j * w + i] = 1;
+    }
+    return { ...mask, water: out };
+  }
+  function seaRoute(a, b, mask, features, opts = {}) {
+    const r = seaRouteCore(a, b, mask, features, opts);
+    if (r.ok || !/見つかりません/.test(r.reason || '')) return r;
+    const r2 = seaRouteCore(a, b, closeThin(mask), features, opts);
+    if (r2.ok) { r2.relaxed = true; r2.narrow = true; return r2; }
+    return r;
+  }
+
+  // 経路 pts(自船→途中点…→目的地)のうち、これから最初に方向を変える点。deltaDeg: 正=右、負=左
+  function nextTurn(pts, minDeg = 15) {
+    let acc = 0;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const inLen = distanceM(pts[i - 1], pts[i]);
+      acc += inLen;
+      const outLen = distanceM(pts[i], pts[i + 1]);
+      if (inLen < 2 || outLen < 2) continue; // ほぼ同じ位置の点は、向きが定まらない
+      const inB = bearingDeg(pts[i - 1], pts[i]), outB = bearingDeg(pts[i], pts[i + 1]);
+      const d = ((outB - inB + 540) % 360) - 180;
+      if (Math.abs(d) >= minDeg) return { found: true, deltaDeg: d, distM: acc, index: i, point: pts[i] };
+    }
+    return { found: false };
+  }
+
+  // p から target へ向けて d メートル進んだ点。届くなら target ちょうどで止まる(arrived:true)
+  function moveToward(p, target, d) {
+    const dist = distanceM(p, target);
+    if (dist <= d || dist < 1e-6) return { lat: target.lat, lng: target.lng, arrived: true, movedM: dist };
+    const f = d / dist;
+    return { lat: p.lat + (target.lat - p.lat) * f, lng: p.lng + (target.lng - p.lng) * f, arrived: false, movedM: d };
+  }
+
+  return { distanceM, bearingDeg, lineZoneCrossings, splitRoute, zonesContaining, circleRing, findRoute, seaRoute, landClasses, moveToward, nextTurn };
 })();
 
 if (typeof module !== 'undefined') module.exports = Geo;
 </script>
 <script>
 const ZONES = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"【テスト用】ダミー区域","note":"動作確認用の仮の区域です。実在の漁業権区域・定置網ではありません。"},"geometry":{"type":"Polygon","coordinates":[[[139.665,35.33],[139.676,35.33],[139.676,35.338],[139.665,35.338],[139.665,35.33]]]}}]};
-const APP_VERSION = '0.5 (2026-12-19)';
+const APP_VERSION = '0.9.11 (2026-12-20)';
 const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without modification,\nare permitted provided that the following conditions are met:\n\n    * Redistributions of source code must retain the above copyright notice,\n      this list of conditions and the following disclaimer.\n    * Redistributions in binary form must reproduce the above copyright notice,\n      this list of conditions and the following disclaimer in the documentation\n      and/or other materials provided with the distribution.\n    * Neither the name of MapLibre GL JS nor the names of its contributors\n      may be used to endorse or promote products derived from this software\n      without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS\n\"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT\nLIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR\nA PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR\nCONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,\nEXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,\nPROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR\nPROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF\nLIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING\nNEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\nSOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\n\n-------------------------------------------------------------------------------\n\nContains code from mapbox-gl-js v1.13 and earlier\n\nVersion v1.13 of mapbox-gl-js and earlier are licensed under a BSD-3-Clause license\n\nCopyright (c) 2020, Mapbox\nRedistribution and use in source and binary forms, with or without modification,\nare permitted provided that the following conditions are met:\n\n* Redistributions of source code must retain the above copyright notice,\n  this list of conditions and the following disclaimer.\n* Redistributions in binary form must reproduce the above copyright notice,\n  this list of conditions and the following disclaimer in the documentation\n  and/or other materials provided with the distribution.\n* Neither the name of Mapbox GL JS nor the names of its contributors\n  may be used to endorse or promote products derived from this software\n  without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS\n\"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT\nLIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR\nA PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR\nCONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,\nEXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,\nPROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR\nPROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF\nLIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING\nNEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,\nEVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\n\n-------------------------------------------------------------------------------\n\nContains code from glfx.js\n\nCopyright (C) 2011 by Evan Wallace\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n\n--------------------------------------------------------------------------------\n\nContains a portion of d3-color https://github.com/d3/d3-color\n\nCopyright 2010-2016 Mike Bostock\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without modification,\nare permitted provided that the following conditions are met:\n\n* Redistributions of source code must retain the above copyright notice, this\n  list of conditions and the following disclaimer.\n\n* Redistributions in binary form must reproduce the above copyright notice,\n  this list of conditions and the following disclaimer in the documentation\n  and/or other materials provided with the distribution.\n\n* Neither the name of the author nor the names of contributors may be used to\n  endorse or promote products derived from this software without specific prior\n  written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND\nANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED\nWARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR\nANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES\n(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;\nLOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON\nANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\nSOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.";
 
 (() => {
@@ -428,12 +978,48 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
     store.set('zones_hidden', JSON.stringify(hiddenBuiltin));
     const src = map.getSource && map.getSource('zones');
     if (src) src.setData(zonesGeoJSON());
+    zver++; needRoute = true;
     refresh();
   }
 
   // ---- 状態 ----
   let boat = null;       // {lat,lng,cog,sog,acc}
   let dest = null;       // {lat,lng,name}
+  let lineUnsafe = false; // 陸地を避けられていない(線を橙の点線にする)
+  const MAX_RELAYS = 100;
+  let relays = [];       // 中継点 [{id,lat,lng}]。ここを順に通る(区間ごとに、ゾーン・陸地を避けて結ぶ)
+  let relaySeq = 0;
+  const relayMarkers = new Map();
+  let via = [];          // 迂回経路の途中点 [{lat,lng}]。空なら直線
+  let routeInfo = null;  // 直近の経路探索の結果(表示用)
+  let routeMargin = 100; // ゾーンから空ける距離(m)
+  // 陸地・橋の判定の設定(「地図」の設定から変更。端末に保存)
+  const SEA_DEF = { thinM: 120, bridge: 25, shoreM: 80 };
+  const SEA_OPT = {
+    thinM: [10, 30, 50, 80, 120, 160, 200],
+    bridge: [[8, '橋を優先(遠回りが約300m以上なら橋の下)'], [25, 'ふつう(遠回りが約1km以上なら橋の下)'], [75, '橋を避ける(遠回りが約3km以上なら橋の下)'], [-1, '橋の下は通らない']],
+    shoreM: [10, 20, 30, 50, 80, 150, 300],
+  };
+  const seaCfg = { ...SEA_DEF };
+  { const pick = (k, list) => { const v = Number(store.get('sea_' + k)); if (list.includes(v)) seaCfg[k] = v; };
+    pick('thinM', SEA_OPT.thinM); pick('bridge', SEA_OPT.bridge.map((x) => x[0])); pick('shoreM', SEA_OPT.shoreM); }
+  const seaOpts = () => ({ marginM: routeMargin, shoreM: seaCfg.shoreM, thinM: seaCfg.thinM, bridgeCost: seaCfg.bridge > 0 ? seaCfg.bridge : 25, noBridge: seaCfg.bridge < 0 });
+  let autoRoute = store.get('auto_route') !== '0'; // 目的地を決めたら、避ける経路を自動で作る
+  let needRoute = false; // true または 'fit'(作ったあと地図を経路に合わせる)。次の refresh で作る
+  let routeFail = '';    // 経路を作れなかった理由(空なら成功/未実施)
+  let failCtx = null;    // 失敗した時の状況。同じ状況で何度も探し直さないため
+  let zver = 0;          // ゾーンを変更するたびに増える
+  let lastAutoAt = 0;
+  let driftCtx = null;   // 進路上の区域を解消できなかった回数の記録
+  let seaOn = store.get('sea_route') !== '0'; // 陸地・海岸も避ける(地図タイルの色で陸/海を判定)
+  let seaStatus = '';    // '' | 'loading' | 'ok' | 'unavail' | 'fail'
+  let seaNote = '';      // 陸地を考慮できなかった理由
+  let seaToken = 0;      // 古い探索の結果を捨てるため
+  let lastMask = null;   // 直近の海岸判定(確認用の重ね表示に使う)
+  let showMask = false;
+  let routeSearches = 0; // 探索回数(試験用)
+  // 途中点に近づいたら通過済みとみなす距離。余裕(margin)より十分小さくして、角を切っても区域に入らないようにする
+  const reachedM = () => Math.min(60, Math.max(15, (routeInfo ? routeInfo.marginM : routeMargin) * 0.4));
   let demo = false;
   let follow = true;
   let started = false;
@@ -468,7 +1054,11 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
   map.touchZoomRotate.disableRotation();
 
   const empty = { type:'FeatureCollection', features:[] };
+  // 重ね画像の更新が、次の更新で中断されたときの AbortError は無害なので無視する(ほかのエラーは従来どおり表示)
+  map.on('error', (e) => { const er = e && e.error; if (er && er.name === 'AbortError') return; console.error(er || e); });
   map.on('load', () => {
+    map.addSource('seamask', { type:'image', url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', coordinates:[[139.0,36.0],[139.1,36.0],[139.1,35.9],[139.0,35.9]] });
+    map.addLayer({ id:'seamask', type:'raster', source:'seamask', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':0 } });
     map.addSource('zones', { type:'geojson', data: zonesGeoJSON() });
     map.addLayer({ id:'zones-fill', type:'fill', source:'zones', paint:{ 'fill-color':['get','color'], 'fill-opacity':0.24 } });
     map.addLayer({ id:'zones-line', type:'line', source:'zones', paint:{ 'line-color':['get','color'], 'line-width':2.5, 'line-dasharray':[2,1.5] } });
@@ -481,6 +1071,9 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
     map.addSource('route', { type:'geojson', data: empty });
     map.addLayer({ id:'route-casing', type:'line', source:'route', layout:{ 'line-cap':'round' }, paint:{ 'line-color':'#fff', 'line-width':8 } });
     map.addLayer({ id:'route-line', type:'line', source:'route', layout:{ 'line-cap':'round' }, paint:{ 'line-color':['case',['get','danger'],'#e5231b','#0a66ff'], 'line-width':4.5 } });
+
+    map.addSource('via', { type:'geojson', data: empty });
+    map.addLayer({ id:'via-circle', type:'circle', source:'via', paint:{ 'circle-radius':6, 'circle-color':'#fff', 'circle-stroke-color':'#0a66ff', 'circle-stroke-width':3 } });
 
     map.addSource('points', { type:'geojson', data: pointsGeoJSON() });
     map.addLayer({ id:'points-circle', type:'circle', source:'points', paint:{ 'circle-radius':8, 'circle-color':['get','color'], 'circle-stroke-color':'#fff', 'circle-stroke-width':2.5 } });
@@ -530,6 +1123,11 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
 
   // ---- 画面更新 ----
   function refresh() {
+    // 目的地・ゾーン・自船の位置が変わったら、避ける経路を自動で作り直す(表示の前に)
+    if (autoRoute && needRoute && boat && dest) { const fit = needRoute === 'fit'; needRoute = false; computeRoute(fit); }
+    // 経路がまだ無い(自動作成オフ・失敗)ときも、中継点は順に結ぶ
+    if (dest && !routeInfo && !via.length && relays.length) via = relays.map((r) => ({ lat: r.lat, lng: r.lng, relay: true, id: r.id }));
+    syncRelayMarkers();
     // 自船マーカー
     if (boat) {
       boatMarker.setLngLat([boat.lng, boat.lat]).setRotation(boat.cog || 0);
@@ -544,40 +1142,98 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
       if (!destMarker._added) { destMarker.addTo(map); destMarker._added = true; }
     } else if (destMarker._added) { destMarker.remove(); destMarker._added = false; }
     $('clearDest').style.display = dest ? 'inline-block' : 'none';
-    $('destname').textContent = dest ? `目的地: ${dest.name}` : `目的地: 未設定(地図を長押し)`;
-    $('demoBadge').style.display = demo ? 'block' : 'none';
+    updateAct();
+    $('findRoute').style.display = dest && boat ? 'inline-block' : 'none';
+    $('findRoute').classList.toggle('on', via.length > 0);
+    $('findRoute').textContent = via.length ? '🧭 経路を変更' : '🧭 避ける経路';
+    $('destname').textContent = dest ? `目的地: ${dest.name}${via.length ? `(迂回・経由${via.length})` : ''}${relays.length ? ` ・中継${relays.length}` : ''}` : `目的地: 未設定(地図を長押し)`;
+    $('demoBadge').style.display = demo && !sim ? 'block' : 'none';
 
     const routeSrc = map.getSource && map.getSource('route');
+    const viaSrc = map.getSource && map.getSource('via');
     if (!(boat && dest)) {
       if (routeSrc) routeSrc.setData(empty);
+      if (viaSrc) viaSrc.setData(empty);
+      $('turn').style.display = 'none'; if (navOn && !sim) navOn = false;
       $('vBrg').innerHTML = '---<i>°</i>'; $('vDist').innerHTML = '--<i>NM</i>'; $('vEta').textContent = '--';
       // 目的地がなくても、いま立入禁止などのゾーン内にいれば警告する
       const inside = boat ? Geo.zonesContaining(boat, allZones()) : [];
       showAlert(inside.length ? inside.map((z) => ({ name: z.name, kind: z.kind, startsInside: true, enterM: 0, exitM: 0, t0: 0, t1: 0, noDest: true })) : null, 0);
       return;
     }
-    const dm = Geo.distanceM(boat, dest);
-    const brg = Geo.bearingDeg(boat, dest);
-    const d = fmtDist(dm);
+    // 通過した途中点は外す(戻る線にならないように)
+    while (via.length && Geo.distanceM(boat, via[0]) < reachedM()) {
+      const p = via.shift();
+      if (p.relay) { relays = relays.filter((r) => r.id !== p.id); }
+    }
+    // 自船 → 途中点… → 目的地 を区間ごとに調べる
+    const pts = [boat, ...via, dest];
+    const zs = allZones();
+    let remain = 0;
+    const feats = [];
+    const crossings = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const cs = Geo.lineZoneCrossings(pts[i], pts[i + 1], zs);
+      feats.push(...Geo.splitRoute(pts[i], pts[i + 1], cs));
+      for (const c of cs) crossings.push({ ...c, enterM: c.enterM + remain, exitM: c.exitM + remain });
+      remain += Geo.distanceM(pts[i], pts[i + 1]);
+    }
+    const next = via[0] || dest;
+    const brg = Geo.bearingDeg(boat, next);
+    const d = fmtDist(remain);
     $('vBrg').innerHTML = `${String(Math.round(brg) % 360).padStart(3, '0')}<i>°</i>`;
     $('vDist').innerHTML = `${d.v}<i>${d.u}</i>`;
     if (boat.sog >= 0.5) {
-      const sec = dm / boat.sog;
+      const sec = remain / boat.sog;
       $('vEta').innerHTML = `${fmtClock(Date.now() + sec * 1000)}<i>(${fmtDur(sec)})</i>`;
     } else { $('vEta').textContent = '--'; }
 
-    const crossings = Geo.lineZoneCrossings(boat, dest, allZones());
-    if (routeSrc) routeSrc.setData({ type:'FeatureCollection', features: Geo.splitRoute(boat, dest, crossings) });
-    showAlert(crossings, dm);
+    // 進路上に、経路に織り込んでいない区域が現れたら(GPSのずれ・流された時など)、作り直す
+    if (autoRoute && !needRoute && Date.now() - lastAutoAt > 3000) {
+      const known = routeInfo ? routeInfo.goalInside : []; // 目的地が区域の中なら、最後に区域へ入るのは正しい
+      const bad = crossings.some((c) => !c.startsInside && !known.includes(c.name));
+      const dkey = `${dest.lat},${dest.lng}`;
+      const sameCtx = (c) => c && c.zver === zver && c.dest === dkey && Geo.distanceM(boat, c) < 300;
+      if (!bad) driftCtx = null;
+      else if (!sameCtx(failCtx)) {
+        driftCtx = sameCtx(driftCtx) ? { ...driftCtx, n: driftCtx.n + 1 } : { zver, dest: dkey, lat: boat.lat, lng: boat.lng, n: 1 };
+        if (driftCtx.n > 2) failCtx = { zver, dest: dkey, lat: boat.lat, lng: boat.lng }; // 作り直しても解消しない時は、探し直しを止める
+        else { needRoute = true; setTimeout(refresh, 0); }
+      }
+    }
+    if (routeSrc) routeSrc.setData({ type:'FeatureCollection', features: feats });
+    if (map.getLayer && map.getLayer('route-line')) {
+      const unsafe = seaOn && (seaStatus === 'fail' || seaStatus === 'unavail');
+      if (unsafe !== lineUnsafe) {
+        lineUnsafe = unsafe;
+        map.setPaintProperty('route-line', 'line-color', unsafe ? '#e08a00' : ['case',['get','danger'],'#e5231b','#0a66ff']);
+        map.setPaintProperty('route-line', 'line-dasharray', unsafe ? [1.6, 1.4] : [1, 0]);
+      }
+    }
+    if (viaSrc) viaSrc.setData({ type:'FeatureCollection', features: via.map((p) => ({ type:'Feature', properties:{}, geometry:{ type:'Point', coordinates:[p.lng, p.lat] } })) });
+    showAlert(crossings, remain);
+    updateTurn(pts, remain);
   }
 
+  const onRoute = () => !!(routeInfo && routeInfo.waypoints.length); // 迂回経路を使っている(最終区間でも)
   function showAlert(crossings, totalM) {
     const el = $('alert');
     el.style.top = ($('top').offsetHeight + 8) + 'px';
     if (crossings === null) { el.style.display = 'none'; lastAlertKey = ''; return; }
+    const failNote = (routeFail ? ' ※避ける経路を作れませんでした(🧭で理由を確認)' : '')
+      + (seaOn && seaStatus === 'loading' ? ` ※${seaNote || '海岸を確認中…'}` : '')
+      + (seaOn && seaStatus === 'ok' && routeInfo && routeInfo.sea && routeInfo.goalSnapM > 25 ? ` ※目的地は陸地側と判定されました。最後の約${Math.round(routeInfo.goalSnapM)}mは、陸を横切る直線になります(海上の最寄り点までの経路です)` : '')
+      + (seaOn && seaStatus === 'ok' && routeInfo && routeInfo.sea && routeInfo.startSnapM > 25 ? ` ※自船は陸地側と判定されました(約${Math.round(routeInfo.startSnapM)}m)` : '')
+      + (seaOn && seaStatus === 'ok' && routeInfo && routeInfo.narrow ? ' ※狭い水路のため、岸に近い区間があります(目視で確認)' : '')
+      + (seaOn && seaStatus === 'ok' && routeInfo && routeInfo.bridges && routeInfo.bridges.length ? ` ※橋の下を${routeInfo.bridges.length}か所通ります(桁下の高さを必ず確認)` : '')
+      + (seaOn && (seaStatus === 'unavail' || seaStatus === 'fail') ? ` ※陸地は考慮できていません(${seaNote})` : '');
+    const seaUnsafe = seaOn && (seaStatus === 'fail' || seaStatus === 'unavail');
     if (!crossings.length) {
-      el.className = 'ok'; el.style.display = 'block';
-      el.textContent = '✓ この直線上に登録済みの危険ゾーンはありません(網・浮きは目視で確認)';
+      el.className = (routeFail || seaUnsafe) ? '' : 'ok'; el.style.display = 'block';
+      el.textContent = (seaUnsafe ? '⚠ 陸地を避けた経路を作れていません。この線は陸を横切る可能性があります。 ' : '')
+        + (onRoute()
+        ? `${seaUnsafe ? '' : '✓ '}この迂回経路上に登録済みの危険ゾーンはありません(余裕${routeInfo ? routeInfo.marginM : routeMargin}m。網・浮きは目視で確認)`
+        : `${seaUnsafe ? '' : '✓ '}この直線上に登録済みの危険ゾーンはありません(網・浮きは目視で確認)`) + failNote;
       lastAlertKey = '';
       return;
     }
@@ -589,13 +1245,14 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
     if (c.noDest) {
       msg = `${mark} 現在${label}の中です。すぐに出てください`;
     } else if (c.startsInside) {
-      msg = `${mark} 現在${label}の中です。直線上で約${fmtDist(c.exitM).v}${fmtDist(c.exitM).u}先まで続きます`;
+      msg = `${mark} 現在${label}の中です。${onRoute() ? '経路' : '直線'}上で約${fmtDist(c.exitM).v}${fmtDist(c.exitM).u}先まで続きます`;
     } else {
       const f = fmtDist(c.enterM);
       const eta = boat.sog >= 0.5 ? `(約${fmtDur(c.enterM / boat.sog)}後)` : '';
       msg = `${mark} ${f.v}${f.u}先で${label}に進入${eta}。${ban ? '進入しないよう針路変更を' : '減速・迂回を検討'}`;
     }
     if (crossings.length > 1) msg += ` ほか${crossings.length - 1}か所`;
+    msg += failNote;
     el.className = ''; el.style.display = 'block'; el.textContent = msg;
 
     const key = c.name + (c.startsInside ? ':in' : '');
@@ -626,20 +1283,26 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
     }, { enableHighAccuracy:true, maximumAge:1000, timeout:20000 });
   }
   let lastCog = 0;
+  let lastGps = null; // 最後に受信した実GPSの位置(シミュレーション終了時に戻る先)
   function onPos(p) {
-    if (demo) return;
     const c = p.coords;
     const moving = c.speed != null && c.speed > 0.5 && c.heading != null && !isNaN(c.heading);
     if (moving) lastCog = c.heading;
-    boat = { lat:c.latitude, lng:c.longitude, cog:lastCog, sog:c.speed || 0, acc:c.accuracy };
-    gpsState = `GPS 精度±${Math.round(c.accuracy)}m`;
+    lastGps = { boat: { lat:c.latitude, lng:c.longitude, cog:lastCog, sog:c.speed || 0, acc:c.accuracy }, state: `GPS 精度±${Math.round(c.accuracy)}m` };
+    if (demo) return;
+    boat = { ...lastGps.boat };
+    gpsState = lastGps.state;
     if (follow) map.easeTo({ center:[boat.lng, boat.lat], duration:600 });
     refresh();
   }
 
   // ---- 目的地・ポイント ----
-  function setDest(lat, lng, name) {
+  function setDest(lat, lng, name, initRelays) {
     dest = { lat, lng, name: name || `指定位置(${fmtCoord(lat, lng)})` };
+    relays = (initRelays || []).slice(0, MAX_RELAYS).map((q) => ({ id: 'r' + (++relaySeq), lat: q.lat, lng: q.lng }));
+    spokenKeys.clear(); arrivedSaid = '';
+    via = []; routeInfo = null; routeFail = ''; failCtx = null; driftCtx = null; needRoute = 'fit';
+    simRebase();
     closeSheet(); refresh();
     if (boat) {
       const b = new maplibregl.LngLatBounds([boat.lng, boat.lat], [boat.lng, boat.lat]).extend([lng, lat]);
@@ -651,10 +1314,624 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
     demo = true;
     const cog = dest ? Geo.bearingDeg({ lat, lng }, dest) : 0;
     boat = { lat, lng, cog, sog: 5 / KT, acc: 0 }; // デモは5ノット
+    via = []; routeInfo = null; routeFail = ''; failCtx = null; driftCtx = null; needRoute = true;
+    simRebase();
     gpsState = 'デモ位置';
     closeSheet(); refresh();
   }
-  $('clearDest').onclick = () => { dest = null; refresh(); };
+  $('clearDest').onclick = () => { dest = null; relays = []; via = []; routeInfo = null; refresh(); };
+
+  // ---- 音声案内(端末の音声合成。日本語の女性の声を優先) ----
+  let voiceOn = store.get('voice') !== '0';
+  const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+  function pickVoice() {
+    if (!canSpeak()) return null;
+    const vs = speechSynthesis.getVoices().filter((v) => /^ja/i.test(v.lang));
+    if (!vs.length) return null;
+    const fem = /(female|女|kyoko|o-?ren|haruka|nanami|ayumi|sayaka|mizuki|ichika|google|日本語)/i;
+    const male = /(male|男|ichiro|otoya|keita|takumi|hattori)/i;
+    return vs.find((v) => fem.test(v.name) && !male.test(v.name)) || vs.find((v) => !male.test(v.name)) || vs[0];
+  }
+  function say(text, force) {
+    if (!canSpeak() || (!voiceOn && !force)) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP'; u.pitch = 1.2; u.rate = 1.0; u.volume = 1;
+      const v = pickVoice(); if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) { /* 音声が使えない端末では、画面表示だけ */ }
+  }
+  if (canSpeak()) { try { speechSynthesis.onvoiceschanged = () => {}; speechSynthesis.getVoices(); } catch (e) {} }
+
+  // ---- 方向転換の案内(画面の矢印と、音声) ----
+  const spokenKeys = new Set();
+  let lastCorrAt = 0, arrivedSaid = '';
+  const dirWord = (d) => (d > 0 ? '右' : '左');
+  const strength = (a) => (a >= 100 ? '大きく' : a < 30 ? 'やや' : '');
+  const fmtTurnDist = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.max(10, Math.round(m / 10) * 10)} m`);
+  const sayDist = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)}キロ` : `${Math.max(10, Math.round(m / 10) * 10)}メートル`);
+  let navOn = false;
+  const guiding = () => navOn || !!sim;
+  function updateAct() {
+    const show = !!(boat && dest) && !sim;
+    $('actbar').style.display = show ? 'flex' : 'none';
+    const b = $('actNav'); b.textContent = navOn ? '■ ナビ中止' : '▶ ナビ開始'; b.className = navOn ? 'stop' : 'go';
+  }
+  function startNav() {
+    if (!boat) { toastSheet('自船の位置がありません', 'GPSの測位を待つか、地図を長押しして「デモ: 自船をここに置く」を選んでから、もう一度お試しください。'); return; }
+    if (!dest) { toastSheet('目的地がありません', '地図を長押しして「目的地にする」を選んでから、もう一度お試しください。'); return; }
+    navOn = true; spokenKeys.clear(); arrivedSaid = ''; follow = true;
+    say('ナビを開始します'); refresh();
+  }
+  function stopNav() {
+    navOn = false; spokenKeys.clear();
+    try { if (canSpeak()) speechSynthesis.cancel(); } catch (e) {}
+    $('turn').style.display = 'none'; refresh();
+  }
+  function updateTurn(pts, remainM) {
+    const el = $('turn');
+    if (!guiding() || !(boat && dest) || pts.length < 2) { el.style.display = 'none'; return; }
+    let main = '', sub = '', ang = 0, now = false;
+    const brg = Geo.bearingDeg(boat, pts[1]);
+    const moving = boat.sog >= 0.8 && isNum(boat.cog);
+    const corr = moving ? ((brg - boat.cog + 540) % 360) - 180 : 0;
+    const t = Geo.nextTurn(pts, 15);
+    if (moving && Math.abs(corr) >= 25 && Geo.distanceM(boat, pts[1]) > reachedM() * 1.5) {
+      const a = Math.round(Math.abs(corr));
+      main = `いま ${dirWord(corr)} ${a}°`; sub = `針路を${strength(a)}${dirWord(corr)}へ(次の目標まで ${fmtTurnDist(Geo.distanceM(boat, pts[1]))})`;
+      ang = corr; now = true;
+      if (Date.now() - lastCorrAt > 15000) { lastCorrAt = Date.now(); say(`針路を、${strength(a)}${dirWord(corr)}へ、${a}度、変えてください`); }
+    } else if (t.found) {
+      const a = Math.round(Math.abs(t.deltaDeg));
+      main = `次は ${dirWord(t.deltaDeg)} ${a}°`; sub = `あと ${fmtTurnDist(t.distM)}${via.length ? ` ・目的地まで ${fmtDist(remainM).v}${fmtDist(remainM).u}` : ''}`;
+      ang = t.deltaDeg; now = t.distM < 60;
+      const pk = `${t.point.lat.toFixed(5)},${t.point.lng.toFixed(5)}`;
+      for (const th of [500, 200, 60]) {
+        if (t.distM <= th) {
+          const k = `${pk}@${th}`;
+          if (!spokenKeys.has(k)) {
+            for (const th2 of [500, 200, 60]) if (th2 >= th) spokenKeys.add(`${pk}@${th2}`); // 遠い方の案内は飛ばす
+            say(th <= 60 ? `まもなく、${strength(a)}${dirWord(t.deltaDeg)}へ、${a}度です` : `${sayDist(t.distM)}先、${strength(a)}${dirWord(t.deltaDeg)}へ、${a}度です`);
+          }
+          break;
+        }
+      }
+    } else {
+      main = remainM < reachedM() ? '目的地に到着' : '直進'; sub = `目的地まで ${fmtDist(remainM).v}${fmtDist(remainM).u}`;
+    }
+    if (remainM < reachedM() && arrivedSaid !== `${dest.lat},${dest.lng}`) { arrivedSaid = `${dest.lat},${dest.lng}`; say('目的地に到着しました'); }
+    $('turnMain').textContent = main; $('turnSub').textContent = sub;
+    $('turnAr').style.transform = `rotate(${Math.max(-150, Math.min(150, ang))}deg)`;
+    el.classList.toggle('now', now);
+    const al = $('alert');
+    el.style.top = ((al.style.display === 'block' ? al.offsetTop + al.offsetHeight : $('top').offsetHeight) + 8) + 'px';
+    el.style.display = 'flex';
+  }
+
+  // ---- ルートの保存(目的地+中継点を1セットで。自船の位置は含めない) ----
+  const MAX_ROUTES = 200;
+  function cleanRoute(r) {
+    if (!r || typeof r !== 'object' || !r.dest || !okLL(r.dest.lng, r.dest.lat)) return null;
+    const rl = (Array.isArray(r.relays) ? r.relays : []).filter((q) => q && okLL(q.lng, q.lat)).slice(0, 100).map((q) => ({ lat: q.lat, lng: q.lng }));
+    return { id: clip(r.id, 40) || ('t' + Math.random().toString(36).slice(2, 9)), name: clip(r.name, 60) || clip(r.dest.name, 60) || 'ルート',
+      dest: { lat: r.dest.lat, lng: r.dest.lng, name: clip(r.dest.name, 80) || '目的地' }, relays: rl, saved: isNum(r.saved) ? r.saved : 0 };
+  }
+  let savedRoutes = [];
+  try { const raw = JSON.parse(store.get('routes') || '[]'); savedRoutes = (Array.isArray(raw) ? raw : []).slice(0, MAX_ROUTES).map(cleanRoute).filter(Boolean); } catch (e) { savedRoutes = []; }
+  const persistRoutes = () => store.set('routes', JSON.stringify(savedRoutes));
+  function saveCurrentRoute(name) {
+    if (!dest) return null;
+    const nm = clip(name, 60).trim() || dest.name;
+    const rec = cleanRoute({ id: '', name: nm, dest: { lat: dest.lat, lng: dest.lng, name: dest.name }, relays: relays.map((r) => ({ lat: r.lat, lng: r.lng })), saved: Date.now() });
+    const i = savedRoutes.findIndex((x) => x.name === nm);
+    if (i >= 0) { rec.id = savedRoutes[i].id; savedRoutes[i] = rec; }
+    else { if (savedRoutes.length >= MAX_ROUTES) return null; savedRoutes.unshift(rec); }
+    persistRoutes();
+    return { rec, overwrote: i >= 0 };
+  }
+  function recallRoute(id) {
+    const r = savedRoutes.find((x) => x.id === id);
+    if (!r) return false;
+    setDest(r.dest.lat, r.dest.lng, r.dest.name, r.relays);
+    return true;
+  }
+  function openRoutesSheet() {
+    const cur = dest ? `
+      <div class="sub" style="margin:4px 0"><b>いまのルートを保存</b>(目的地「${esc(dest.name)}」+中継点${relays.length}か所。自船の位置は保存しません)</div>
+      <input type="text" id="rtName" maxlength="60" value="${esc(dest.name)}">
+      <button class="btn" id="rtSave">保存(同じ名前は上書き)</button>` : '<p class="sub">目的地を決めると、そのルート(目的地+中継点)を保存できます。</p>';
+    const rows = savedRoutes.map((r) => `
+      <div class="row">
+        <div class="grow"><div class="nm">${esc(r.name)}</div><div class="meta">目的地: ${esc(r.dest.name)} ・ 中継点 ${r.relays.length}か所</div></div>
+        <button class="go" data-rcall="${esc(r.id)}">呼び出し</button>
+        <button class="del" data-rdel="${esc(r.id)}">削除</button>
+      </div>`).join('');
+    openSheet(`<h3>🛣 ルート(${savedRoutes.length})</h3>${cur}
+      <div class="sub" style="margin:12px 0 4px"><b>保存したルート</b></div>${rows || '<p class="sub">まだありません。</p>'}
+      <button class="btn sub" id="rtClose">閉じる</button>`);
+    if ($('rtSave')) $('rtSave').onclick = () => {
+      const r = saveCurrentRoute($('rtName').value);
+      if (!r) { toastSheet('保存できません', `保存できるルートは最大${MAX_ROUTES}件です。不要なものを削除してください。`); return; }
+      openRoutesSheet();
+    };
+    sheet.querySelectorAll('[data-rcall]').forEach((b) => (b.onclick = () => { recallRoute(b.dataset.rcall); }));
+    sheet.querySelectorAll('[data-rdel]').forEach((b) => (b.onclick = () => { savedRoutes = savedRoutes.filter((x) => x.id !== b.dataset.rdel); persistRoutes(); openRoutesSheet(); }));
+    $('rtClose').onclick = closeSheet;
+  }
+  $('btnRoutes').onclick = openRoutesSheet;
+
+  // ---- 中継点(ここを通る点。最大100点) ----
+  function relayChanged() {
+    via = []; routeInfo = null; routeFail = ''; failCtx = null; driftCtx = null; needRoute = true;
+    refresh();
+  }
+  function addRelay(lat, lng) {
+    if (!dest) return { ok: false, reason: '先に目的地を決めてください' };
+    if (relays.length >= MAX_RELAYS) return { ok: false, reason: `中継点は最大${MAX_RELAYS}点までです` };
+    const q = { id: 'r' + (++relaySeq), lat, lng };
+    // いまの並び(自船→中継点…→目的地)のうち、遠回りがいちばん少なくなる所へ入れる
+    const chain = [...(boat ? [boat] : []), ...relays, dest];
+    const off = boat ? 0 : -1;
+    let bi = 0, bc = Infinity;
+    for (let i = 0; i < chain.length - 1; i++) {
+      const c = Geo.distanceM(chain[i], q) + Geo.distanceM(q, chain[i + 1]) - Geo.distanceM(chain[i], chain[i + 1]);
+      if (c < bc) { bc = c; bi = i; }
+    }
+    relays.splice(bi + (boat ? 0 : 1), 0, q);
+    void off;
+    relayChanged();
+    return { ok: true, n: relays.length };
+  }
+  function removeRelay(id) { relays = relays.filter((r) => r.id !== id); relayChanged(); }
+  function syncRelayMarkers() {
+    for (const [id, m] of relayMarkers) if (!relays.some((r) => r.id === id)) { m.remove(); relayMarkers.delete(id); }
+    relays.forEach((r, i) => {
+      let m = relayMarkers.get(r.id);
+      if (!m) {
+        const el = document.createElement('div');
+        el.className = 'relayMk';
+        m = new maplibregl.Marker({ element: el, draggable: true }).setLngLat([r.lng, r.lat]).addTo(map);
+        let dragged = false;
+        m.on('dragstart', () => { dragged = true; });
+        m.on('dragend', () => { const ll = m.getLngLat(); const q = relays.find((x) => x.id === r.id); if (q) { q.lat = ll.lat; q.lng = ll.lng; relayChanged(); } setTimeout(() => { dragged = false; }, 50); });
+        el.addEventListener('click', (ev) => { ev.stopPropagation(); if (!dragged) openRelaySheet(r.id); });
+        relayMarkers.set(r.id, m);
+      }
+      m.getElement().textContent = String(i + 1);
+    });
+  }
+  function openRelaySheet(id) {
+    const i = relays.findIndex((r) => r.id === id);
+    if (i < 0) return;
+    const r = relays[i];
+    openSheet(`<h3>📌 中継点 ${i + 1} / ${relays.length}</h3><p class="sub">${fmtCoord(r.lat, r.lng)}<br>ドラッグで動かせます。</p>
+      <button class="btn" id="rlDel">この中継点を削除</button>
+      ${relays.length > 1 ? '<button class="btn sub" id="rlAll">中継点をすべて削除</button>' : ''}
+      <button class="btn sub" id="rlClose">閉じる</button>`);
+    $('rlDel').onclick = () => { closeSheet(); removeRelay(id); };
+    if ($('rlAll')) $('rlAll').onclick = () => { closeSheet(); relays = []; relayChanged(); };
+    $('rlClose').onclick = closeSheet;
+  }
+
+  // ---- 危険ゾーンを避ける経路 ----
+  const MARGINS = [50, 100, 200, 300, 500];
+  // ---- 陸地・海岸の判定(地理院「淡色地図」タイルの色から、海と陸を見分ける) ----
+  const GSI_PALE = (z, x, y) => `https://cyberjapandata.gsi.go.jp/xyz/pale/${z}/${x}/${y}.png`;
+  const tileCache = new Map(); // "z/x/y" -> ImageData
+  function loadTile(z, x, y) {
+    const key = `${z}/${x}/${y}`;
+    if (tileCache.has(key)) return Promise.resolve(tileCache.get(key));
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      const to = setTimeout(() => { img.src = ''; reject(new Error('地図タイルの取得に時間がかかりすぎました')); }, 20000);
+      img.onload = () => {
+        clearTimeout(to);
+        try {
+          const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+          const g = c.getContext('2d', { willReadFrequently: true });
+          g.drawImage(img, 0, 0);
+          const d = g.getImageData(0, 0, 256, 256);
+          if (tileCache.size > 220) tileCache.delete(tileCache.keys().next().value);
+          tileCache.set(key, d); resolve(d);
+        } catch (e) { reject(new Error('地図タイルを読み取れません')); }
+      };
+      img.onerror = () => { clearTimeout(to); reject(new Error('地図タイルを取得できません(通信を確認してください)')); };
+      img.src = GSI_PALE(z, x, y);
+    });
+  }
+  const RE = 6371000, rad = (d) => (d * Math.PI) / 180, deg = (r) => (r * 180) / Math.PI;
+  const mercX = (lng, z) => ((lng + 180) / 360) * Math.pow(2, z) * 256;
+  const mercY = (lat, z) => { const sn = Math.sin(rad(lat)); return (0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI)) * Math.pow(2, z) * 256; };
+
+  // kind: 'fine' = 目的地・出発地のまわりを細かく(小さい港の入口用) / 'med' = ふつう / 'wide' = 遠回り用に広く
+  let lastSeaColor = null;
+  async function buildSeaMask(a, b, kind) {
+    const ref = { lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2 };
+    const cosr = Math.cos(rad(ref.lat));
+    const toX = (p) => rad(p.lng - ref.lng) * RE * cosr, toY = (p) => rad(p.lat - ref.lat) * RE;
+    const D = Geo.distanceM(a, b);
+    if (D > 30000) throw new Error('距離が長すぎます(30km以内)');
+    const wide = kind === 'wide', fine = kind === 'fine';
+    const pad = wide ? Math.max(4000, D * 1.0) : fine ? 600 : Math.max(1500, D * 0.4);
+    const maxTiles = wide ? 100 : 49;
+    const zMax = fine ? 16 : 15;
+    const xmin = Math.min(toX(a), toX(b)) - pad, xmax = Math.max(toX(a), toX(b)) + pad;
+    const ymin = Math.min(toY(a), toY(b)) - pad, ymax = Math.max(toY(a), toY(b)) + pad;
+    const lngAt = (x) => ref.lng + deg(x / (RE * cosr)), latAt = (y) => ref.lat + deg(y / RE);
+    // ズームは、タイル数が49枚以内で、いちばん細かいもの(15〜13)
+    let z = zMax, tx0, tx1, ty0, ty1;
+    for (; z >= 13; z--) {
+      tx0 = Math.floor(mercX(lngAt(xmin), z) / 256); tx1 = Math.floor(mercX(lngAt(xmax), z) / 256);
+      ty0 = Math.floor(mercY(latAt(ymax), z) / 256); ty1 = Math.floor(mercY(latAt(ymin), z) / 256);
+      if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) <= maxTiles) break;
+    }
+    if (z < 13) throw new Error('範囲が広すぎます');
+    const tiles = {};
+    const jobs = [];
+    for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) jobs.push(loadTile(z, tx, ty).then((d) => { tiles[`${tx},${ty}`] = d; }));
+    await Promise.all(jobs);
+    const px = (gx, gy) => { // 地図全体の画素座標 → RGBA
+      const tx = Math.floor(gx / 256), ty = Math.floor(gy / 256);
+      const d = tiles[`${tx},${ty}`];
+      if (!d) return null;
+      const o = (((gy - ty * 256) | 0) * 256 + ((gx - tx * 256) | 0)) * 4;
+      return [d.data[o], d.data[o + 1], d.data[o + 2], d.data[o + 3]];
+    };
+    // 海の色は、自船(だめなら目的地)の位置の色から決める(地図の配色に依存しない)
+    const seaColorAt = (p) => {
+      const gx = Math.floor(mercX(p.lng, z)), gy = Math.floor(mercY(p.lat, z));
+      const ch = [[], [], []];
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const v = px(gx + dx, gy + dy); if (v && v[3] === 255) { ch[0].push(v[0]); ch[1].push(v[1]); ch[2].push(v[2]); } }
+      if (ch[0].length < 20) return null;
+      const med = (arr) => arr.sort((m, n) => m - n)[arr.length >> 1];
+      const c = [med(ch[0]), med(ch[1]), med(ch[2])];
+      return c[2] - c[0] >= 15 && c[2] >= c[1] ? c : null; // 青みがあること
+    };
+    const sea = seaColorAt(a) || seaColorAt(b) || lastSeaColor;
+    if (!sea) throw new Error('地図上で、自船・目的地の位置が海の色になっていません(陸上か、文字の上かもしれません)');
+    const mpp = (156543.03392 * cosr) / Math.pow(2, z);
+    let cell = fine ? Math.min(40, Math.max(5, Math.round(mpp * 2.5))) : Math.min(40, Math.max(15, Math.round(mpp * 4)));
+    lastSeaColor = sea;
+    let w, h;
+    for (;;) { w = Math.ceil((xmax - xmin) / cell); h = Math.ceil((ymax - ymin) / cell); if (w * h <= 360000) break; cell = Math.round(cell * 1.25); }
+    const SUB = 4;
+    const gxs = new Int32Array(w * SUB), gys = new Int32Array(h * SUB);
+    for (let i = 0; i < w; i++) for (let k = 0; k < SUB; k++) gxs[i * SUB + k] = Math.floor(mercX(lngAt(xmin + (i + (k + 0.5) / SUB) * cell), z));
+    for (let j = 0; j < h; j++) for (let k = 0; k < SUB; k++) gys[j * SUB + k] = Math.floor(mercY(latAt(ymin + (j + (k + 0.5) / SUB) * cell), z));
+    const water = new Uint8Array(w * h);
+    const light = new Uint8Array(w * h); // 陸の塗り(白・ベージュ・灰色など、青みのない明るい色)が2画素以上ある
+    const TOL = 36;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      let n = 0, nl = 0;
+      for (let ky = 0; ky < SUB; ky++) for (let kx = 0; kx < SUB; kx++) {
+        const v = px(gxs[i * SUB + kx], gys[j * SUB + ky]);
+        if (!v || v[3] !== 255) continue;
+        if (Math.abs(v[0] - sea[0]) + Math.abs(v[1] - sea[1]) + Math.abs(v[2] - sea[2]) <= TOL) n++;
+        else if ((v[0] + v[1] + v[2]) / 3 >= 195 && v[2] - v[0] < 20) nl++;
+      }
+      water[j * w + i] = n >= 12 ? 1 : 0;
+      light[j * w + i] = nl >= 2 ? 1 : 0;
+    }
+    // 海の上の文字(濃い色の線だけで、陸の塗りが無い)は、海として扱う。
+    // 濃い色だけのかたまりが、陸の塗りに接していなければ文字とみなす(岸や橋につながるものは陸のまま)
+    let textCells = 0;
+    {
+      const N = w * h, seen = new Uint8Array(N), isInk = (k) => !water[k] && !light[k];
+      const st = [];
+      for (let k0 = 0; k0 < N; k0++) {
+        if (!isInk(k0) || seen[k0]) continue;
+        const comp = []; let touchesLand = false;
+        seen[k0] = 1; st.push(k0);
+        while (st.length) {
+          const k = st.pop(); comp.push(k);
+          const i = k % w, j = (k - i) / w;
+          for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+            if (!di && !dj) continue;
+            const ni = i + di, nj = j + dj;
+            if (ni < 0 || nj < 0 || ni >= w || nj >= h) { touchesLand = true; continue; } // 範囲の端に届くものは文字と断定しない
+            const nk = nj * w + ni;
+            if (isInk(nk)) { if (!seen[nk]) { seen[nk] = 1; st.push(nk); } }
+            else if (light[nk]) touchesLand = true;
+          }
+        }
+        if (!touchesLand && comp.length * cell * cell <= 900000) { /* 面積でも制限(細かい地図でも同じ広さまで) */ for (const k of comp) water[k] = 1; textCells += comp.length; }
+      }
+    }
+    return { ref, x0: xmin, y0: ymin, cell, w, h, water, z, sea, textCells };
+  }
+
+  let overlayTimer = null, overlayLast = 0;
+  function drawMaskOverlay(m) {
+    // 続けて呼ばれても、画像の更新は間をあける(前の読み込みを中断させない)
+    clearTimeout(overlayTimer);
+    const wait = Math.max(0, 600 - (Date.now() - overlayLast));
+    overlayTimer = setTimeout(() => { overlayLast = Date.now(); drawMaskOverlayNow(m); }, wait);
+  }
+  function drawMaskOverlayNow(m) {
+    const src = map.getSource && map.getSource('seamask');
+    if (!src || !m) return;
+    const c = document.createElement('canvas'); c.width = m.w; c.height = m.h;
+    const g = c.getContext('2d');
+    const img = g.createImageData(m.w, m.h);
+    for (let j = 0; j < m.h; j++) for (let i = 0; i < m.w; i++) {
+      const o = (((m.h - 1 - j) * m.w) + i) * 4; // 画像は上が北
+      if (!m.water[j * m.w + i]) { img.data[o] = 150; img.data[o + 1] = 70; img.data[o + 2] = 20; img.data[o + 3] = 120; }
+    }
+    g.putImageData(img, 0, 0);
+    const cosr = Math.cos(rad(m.ref.lat));
+    const lngAt = (x) => m.ref.lng + deg(x / (RE * cosr)), latAt = (y) => m.ref.lat + deg(y / RE);
+    const W = m.x0, E = m.x0 + m.w * m.cell, Sy = m.y0, N = m.y0 + m.h * m.cell;
+    src.updateImage({ url: c.toDataURL('image/png'), coordinates: [[lngAt(W), latAt(N)], [lngAt(E), latAt(N)], [lngAt(E), latAt(Sy)], [lngAt(W), latAt(Sy)]] });
+  }
+
+  // 経路が見つからない理由を調べる: ゾーンが通り道をふさいでいるのか、陸地だけでも通れないのか
+  function diagnoseSea(a, b, mask, reason) {
+    if (!/見つかりません/.test(reason || '')) return '';
+    try {
+      const o = seaOpts();
+      const zs = allZones();
+      if (!zs.length) return ' → 陸地だけでも通れる経路がありません(水路が狭い・地図の判定が粗い可能性。「海岸の判定を地図に重ねる」で確認)';
+      if (!Geo.seaRoute(a, b, mask, [], o).ok) return ' → ゾーンを無視しても通れる経路がありません(水路が狭い・地図の判定が粗い可能性。「海岸の判定を地図に重ねる」で確認)';
+      const names = [];
+      for (let i = 0; i < zs.length; i++) {
+        const rest = zs.filter((_, k) => k !== i);
+        if (Geo.seaRoute(a, b, mask, rest, o).ok) names.push((zs[i].properties && zs[i].properties.name) || '無名のゾーン');
+      }
+      if (names.length) return ` → 「${names.slice(0, 3).join('」「')}」${names.length > 3 ? 'ほか' : ''}が通り道をふさいでいます(余裕${routeMargin}mを含む)`;
+      return ' → 複数のゾーンが組み合わさって、通り道をふさいでいます';
+    } catch (e) { return ''; }
+  }
+
+  // 区間(自船→中継点→…→目的地)の結果を1つにまとめる。中継点そのものも通過点として入れる
+  function mergeLegs(rs, pts) {
+    if (rs.length === 1) return rs[0];
+    const o = { ok: true, waypoints: [], lengthM: 0, directM: 0, marginM: rs[0].marginM, startNear: rs[0].startNear || [], goalNear: rs[rs.length - 1].goalNear || [],
+      startInside: rs[0].startInside || [], goalInside: [], bridges: [], narrow: false, sea: rs.every((r) => r.sea), startSnapM: rs[0].startSnapM || 0, goalSnapM: rs[rs.length - 1].goalSnapM || 0, legs: rs.length };
+    rs.forEach((r, i) => {
+      o.waypoints.push(...r.waypoints);
+      if (i < rs.length - 1) o.waypoints.push({ lat: pts[i + 1].lat, lng: pts[i + 1].lng, relay: true, id: pts[i + 1].id });
+      o.lengthM += r.lengthM; o.directM += r.directM;
+      for (const n of (r.goalInside || [])) if (!o.goalInside.includes(n)) o.goalInside.push(n);
+      for (const n of (r.startInside || [])) if (!o.goalInside.includes(n)) o.goalInside.push(n); // 中継点が区域の中なら、そこを通るのは意図したもの
+      if (r.bridges) o.bridges.push(...r.bridges);
+      if (r.narrow) o.narrow = true;
+    });
+    return o;
+  }
+  const chainPts = () => [boat, ...relays, dest];
+
+  // 1区間の、陸地も避ける経路。細かい地図 → ふつう → 広い範囲 の順に試し、いちばん短いものを採る
+  async function seaLeg(a, b, tok) {
+    const o = seaOpts(), zs = allZones();
+    const D = Geo.distanceM(a, b);
+    let best = null, last = null;
+    const run = async (kind) => {
+      const m = await buildSeaMask(a, b, kind);
+      if (tok !== seaToken) return false;
+      const r = Geo.seaRoute(a, b, m, zs, o);
+      last = { m, r };
+      if (r.ok && (!best || r.lengthM < best.r.lengthM)) best = { m, r };
+      return true;
+    };
+    if (D <= 4000) { try { if (!(await run('fine'))) return null; } catch (e) { /* 細かい地図が読めなくても、ふつうの地図で続ける */ } }
+    if (!(best && best.r.lengthM <= D * 1.5 + 200)) {
+      if (!(await run('med'))) return null;
+      if (!best && /見つかりません/.test(last.r.reason || '')) {
+        seaNote = '範囲を広げて再探索中…'; refresh();
+        try { if (!(await run('wide'))) return null; } catch (e2) { /* 広い範囲が読めなければ、いまの結果を使う */ }
+      }
+    }
+    return best ? { r: best.r, m: best.m } : { r: last.r, m: last.m };
+  }
+
+  // 陸地も避ける経路を(非同期で)作り、できたら経路を置き換える
+  async function startSeaRoute(fit) {
+    if (!seaOn || !boat || !dest) { seaStatus = ''; return; }
+    const tok = ++seaToken;
+    seaStatus = 'loading'; seaNote = '';
+    try {
+      const pts = chainPts().map((p) => ({ lat: p.lat, lng: p.lng, id: p.id }));
+      const rs = [];
+      let shownMask = null, failLeg = -1, fail = null;
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (pts.length > 2) { seaNote = `海岸を確認中…(${i + 1}/${pts.length - 1}区間)`; refresh(); }
+        if (!(boat && dest)) return;
+        const L = await seaLeg(pts[i], pts[i + 1], tok);
+        if (tok !== seaToken || !L) return;
+        shownMask = L.m; lastMask = L.m;
+        if (!L.r.ok) { failLeg = i; fail = { ...L, a: pts[i], b: pts[i + 1] }; break; }
+        rs.push(L.r);
+      }
+      if (tok !== seaToken) return;
+      seaNote = '';
+      if (showMask && shownMask) drawMaskOverlay(shownMask);
+      if (!fail) {
+        const r = mergeLegs(rs, pts);
+        via = r.waypoints.map((p) => ({ ...p }));
+        routeInfo = r; routeFail = ''; failCtx = null; seaStatus = 'ok';
+        if (fit) {
+          const bb = new maplibregl.LngLatBounds([boat.lng, boat.lat], [boat.lng, boat.lat]).extend([dest.lng, dest.lat]);
+          via.forEach((p) => bb.extend([p.lng, p.lat]));
+          follow = false;
+          map.fitBounds(bb, { padding:{ top:150, bottom:110, left:50, right:50 }, maxZoom:15, duration:600 });
+        }
+      } else {
+        seaStatus = 'fail';
+        seaNote = (pts.length > 2 ? `${failLeg + 1}区間目: ` : '') + fail.r.reason + diagnoseSea(fail.a, fail.b, fail.m, fail.r.reason);
+      }
+    } catch (e) {
+      if (tok !== seaToken) return;
+      seaStatus = 'unavail'; seaNote = String(e && e.message ? e.message : e).slice(0, 60);
+    }
+    refresh();
+  }
+
+  // 経路を作って via / routeInfo に入れる(画面更新はしない)
+  function computeRoute(fit) {
+    if (!(boat && dest)) return null;
+    routeSearches++; lastAutoAt = Date.now();
+    const pts = chainPts();
+    const rs = [];
+    let r = null, bad = -1;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const x = Geo.findRoute(pts[i], pts[i + 1], allZones(), { marginM: routeMargin });
+      if (!x.ok) { r = x; bad = i; break; }
+      rs.push(x);
+    }
+    if (!r) r = mergeLegs(rs, pts);
+    else r = { ...r, reason: (pts.length > 2 ? `${bad + 1}区間目: ` : '') + r.reason };
+    if (r.ok) {
+      via = r.waypoints.map((p) => ({ ...p })); // 通過で shift するので、結果とは別の配列にする
+      routeInfo = r; routeFail = ''; failCtx = null;
+      if (fit) {
+        const b = new maplibregl.LngLatBounds([boat.lng, boat.lat], [boat.lng, boat.lat]).extend([dest.lng, dest.lat]);
+        via.forEach((p) => b.extend([p.lng, p.lat]));
+        follow = false;
+        map.fitBounds(b, { padding:{ top:150, bottom:110, left:50, right:50 }, maxZoom:15, duration:600 });
+      }
+    } else {
+      via = []; routeInfo = null; routeFail = r.reason;
+      failCtx = { zver, lat: boat.lat, lng: boat.lng, dest: `${dest.lat},${dest.lng}` };
+    }
+    // 陸地も避ける経路は、地図タイルを読んでから(非同期で)作り直す
+    if (seaOn) { seaStatus = 'loading'; seaNote = ''; startSeaRoute(fit); } else { seaToken++; seaStatus = ''; }
+    return r;
+  }
+  function searchRoute() { const r = computeRoute(true); refresh(); return r; }
+  function routeResultHtml(r) {
+    if (!r) return '';
+    if (!r.ok) return `<p class="sub" style="color:#e5231b;font-weight:700;margin-top:10px">経路を作れませんでした。${esc(r.reason)}</p>`;
+    const L = fmtDist(r.lengthM), D = fmtDist(r.directM);
+    const extra = r.lengthM - r.directM;
+    let h;
+    if (!r.waypoints.length) {
+      h = `<p class="sub" style="margin-top:10px"><b>✓ 迂回は不要です。</b>直線(${D.v}${D.u})が、どのゾーンからも${r.marginM}m以上離れています。</p>`;
+    } else {
+      const X = fmtDist(extra);
+      h = `<p class="sub" style="margin-top:10px;color:#10202f"><b>✓ 迂回経路ができました。</b><br>全長 ${L.v}${L.u}(直線 ${D.v}${D.u} より ${X.v}${X.u} 長い、+${Math.round((extra / r.directM) * 100)}%)/ 経由点 ${r.waypoints.length}か所</p>`;
+    }
+    if (r.startNear.length) h += `<p class="sub">⚠ 出発位置は「${esc(r.startNear.join('」「'))}」の中、またはすぐそばです。まず区域から出る経路になっています。</p>`;
+    if (r.goalNear.length) h += `<p class="sub">⚠ 目的地は「${esc(r.goalNear.join('」「'))}」の中、またはすぐそばです。最後は区域に入ります。</p>`;
+    return h;
+  }
+  function openRouteSheet(r) {
+    openSheet(`
+      <h3>🧭 危険ゾーンを避ける経路</h3>
+      <p class="sub">登録済みのゾーンから、指定した余裕を空けて進む最短の経路を探します。</p>
+      <label class="lbl" for="rMargin">ゾーンからの余裕</label>
+      <select id="rMargin">${MARGINS.map((v) => `<option value="${v}"${v === routeMargin ? ' selected' : ''}>${v} m</option>`).join('')}</select>
+      ${routeResultHtml(r || (routeFail ? { ok: false, reason: routeFail } : null))}
+      <button class="btn" id="rGo">${r ? 'この条件で探し直す' : '経路を探す'}</button>
+      ${r && r.ok ? '<button class="btn sub" id="rView">地図で確認する</button>' : ''}
+      ${via.length ? '<button class="btn sub" id="rStraight">直線に戻す(自動作成もオフ)</button>' : ''}
+      <button class="btn sub" id="rClose">閉じる</button>
+      <p class="sub" style="margin-top:10px">⚠ ${seaOn ? '<b>陸地は、地図タイルの色から判定しています(実際の地形と違うことがあります)。浅瀬・網・浮き・他船は考慮していません。</b>' : '<b>陸地・浅瀬・網・浮き・他船は考慮していません。</b>'}経路は必ず海図と目視で確認してください。浅瀬など避けたい場所は、ゾーンとして描いておくと、経路もそこを避けます。</p>`);
+    $('rMargin').onchange = () => { routeMargin = Number($('rMargin').value) || 100; };
+    $('rGo').onclick = () => { routeMargin = Number($('rMargin').value) || 100; openRouteSheet(searchRoute()); };
+    if ($('rView')) $('rView').onclick = closeSheet;
+    if ($('rStraight')) $('rStraight').onclick = () => {
+      autoRoute = false; store.set('auto_route', '0');
+      via = []; routeInfo = null; routeFail = ''; refresh();
+      toastSheet('直線に戻しました', '「避ける経路の自動作成」をオフにしました。もう一度オンにするには、「地図」の設定で切り替えてください。');
+    };
+    $('rClose').onclick = closeSheet;
+  }
+  $('findRoute').onclick = () => { if (boat && dest) openRouteSheet(null); };
+
+  // ---- シミュレーション(自船を目的地へ自動で動かす) ----
+  const SIM_KT = [3, 5, 8, 10, 15, 20, 30, 40];
+  const SIM_X = [1, 2, 5, 10, 30, 60, 120];
+  let sim = null; // {kt, x, paused, arrived, last, timer}
+  function leaveDemo() {
+    demo = false;
+    boat = lastGps ? { ...lastGps.boat } : null;
+    gpsState = lastGps ? lastGps.state : '未開始';
+  }
+  function simMsg() {
+    if (!sim) return;
+    $('simMsg').textContent = sim.arrived ? '🏁 到着しました' : `🧪 シミュレーション ${sim.kt}kt ×${sim.x}${sim.paused ? '(一時停止)' : ''}`;
+    $('simPlay').textContent = sim.arrived ? '↺' : (sim.paused ? '▶' : '❚❚');
+    $('simFast').textContent = `×${sim.x}`;
+    $('simbar').style.display = 'flex';
+    $('demoBadge').style.display = 'none';
+  }
+  function startSim() {
+    if (sim || !boat || !dest) return;
+    demo = true; gpsState = 'シミュレーション';
+    sim = { kt: 10, x: 10, paused: false, arrived: false, last: performance.now(), timer: null, start: { ...boat }, startVia: via.map((p) => ({ ...p })), startInfo: routeInfo, startRelays: relays.map((r) => ({ ...r })) };
+    follow = true;
+    sim.timer = setInterval(simTick, 100);
+    simMsg(); refresh();
+  }
+  function stopSim() {
+    if (!sim) return;
+    clearInterval(sim.timer); sim = null;
+    $('simbar').style.display = 'none';
+    leaveDemo(); refresh();
+  }
+  function simTick() {
+    if (!sim) return;
+    const now = performance.now();
+    const dt = Math.min(1, (now - sim.last) / 1000); // 画面が止まっていた時に飛びすぎないよう上限
+    sim.last = now;
+    if (sim.paused || sim.arrived || !boat || !dest) return;
+    const mps = sim.kt / KT;
+    const next = via[0] || dest;
+    const brg = Geo.bearingDeg(boat, next);
+    const mv = Geo.moveToward(boat, next, mps * sim.x * dt);
+    boat = { lat: mv.lat, lng: mv.lng, cog: brg, sog: mps, acc: 0 };
+    if (mv.arrived && next === dest) { boat.sog = 0; sim.arrived = true; simMsg(); }
+    if (follow) map.easeTo({ center:[boat.lng, boat.lat], duration:120, easing:(t) => t });
+    refresh();
+  }
+  // 目的地や自船の位置を変えたら、その時点をシミュレーションの出発点にして、到着済みなら再開する
+  function simRebase() {
+    if (!sim) return;
+    sim.start = boat ? { ...boat } : sim.start;
+    sim.arrived = false; sim.last = performance.now();
+    simMsg();
+  }
+  function simRestart() {
+    if (!sim) return;
+    boat = { ...sim.start };
+    relays = (sim.startRelays || []).map((r) => ({ ...r }));
+    spokenKeys.clear(); arrivedSaid = '';
+    if (autoRoute) { via = []; routeInfo = null; routeFail = ''; failCtx = null; driftCtx = null; needRoute = true; }
+    else { via = sim.startVia.map((p) => ({ ...p })); routeInfo = sim.startInfo; }
+    sim.arrived = false; sim.paused = false; sim.last = performance.now();
+    follow = true;
+    simMsg(); refresh();
+  }
+  function openSimSheet() {
+    if (!sim) return;
+    openSheet(`
+      <h3>🧪 シミュレーションの設定</h3>
+      <p class="sub">自船を、経路(なければ直線)に沿って目的地まで自動で動かします。実際のGPSは、終了するまで使いません。</p>
+      <label class="lbl" for="sKt">船の速さ</label>
+      <select id="sKt">${SIM_KT.map((v) => `<option value="${v}"${v === sim.kt ? ' selected' : ''}>${v} kt</option>`).join('')}</select>
+      <label class="lbl" for="sX">時間の進み方(倍速)</label>
+      <select id="sX">${SIM_X.map((v) => `<option value="${v}"${v === sim.x ? ' selected' : ''}>×${v}${v === 1 ? '(実時間)' : ''}</option>`).join('')}</select>
+      <p class="sub" style="margin-top:8px">例: 10kt で ×10 なら、1秒で約51m進みます。</p>
+      <button class="btn sub" id="sBack">いまの位置から、やり直す(出発地に戻す)</button>
+      <button class="btn" id="sOk">閉じる</button>`);
+    $('sKt').onchange = () => { sim.kt = Number($('sKt').value) || 10; simMsg(); };
+    $('sX').onchange = () => { sim.x = Number($('sX').value) || 10; simMsg(); };
+    $('sBack').onclick = () => { simRestart(); closeSheet(); };
+    $('sOk').onclick = closeSheet;
+  }
+  $('simPlay').onclick = () => {
+    if (!sim) return;
+    if (sim.arrived) simRestart();
+    else sim.paused = !sim.paused;
+    sim.last = performance.now(); simMsg(); refresh();
+  };
+  $('simFast').onclick = () => { if (!sim) return; const i = SIM_X.indexOf(sim.x); sim.x = SIM_X[(i + 1) % SIM_X.length]; simMsg(); };
+  $('simCfg').onclick = openSimSheet;
+  $('simStop').onclick = stopSim;
+  $('actSim').onclick = () => { if (!boat || !dest) { startNav(); return; } startSim(); };
+  $('actNav').onclick = () => { if (navOn) stopNav(); else startNav(); };
 
   // ---- シート ----
   const sheet = $('sheet'), scrim = $('scrim');
@@ -668,12 +1945,17 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
     openSheet(`
       <h3>この地点</h3><p class="sub">${fmtCoord(lat, lng)}</p>
       <button class="btn" id="aDest">🚩 目的地にする</button>
+      <button class="btn sub" id="aRelay">📌 ここを中継点にする(${relays.length}/${MAX_RELAYS})</button>
       <button class="btn sub" id="aSave">📍 ポイントとして保存</button>
       <button class="btn sub" id="aPoly">🚫 ここから多角形ゾーンを描く</button>
       <button class="btn sub" id="aCircle">⭕ ここを中心に円形ゾーンを作る</button>
       <button class="btn sub" id="aDemo">🧪 デモ: 自船をここに置く</button>
       <button class="btn sub" id="aClose">閉じる</button>`);
     $('aDest').onclick = () => setDest(lat, lng);
+    $('aRelay').onclick = () => {
+      const r = addRelay(lat, lng);
+      if (r.ok) closeSheet(); else toastSheet('中継点を追加できません', r.reason);
+    };
     $('aSave').onclick = () => openSaveSheet(lat, lng);
     $('aPoly').onclick = () => startDraw([[lng, lat]]);
     $('aCircle').onclick = () => openCircleSheet(lat, lng);
@@ -743,7 +2025,19 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
       <label class="tog">航空写真に切り替え<input type="checkbox" id="tPhoto" ${vis('photo') ? 'checked' : ''}></label>
       <label class="tog">海図記号(OpenSeaMap)<input type="checkbox" id="tSea" ${vis('seamark') ? 'checked' : ''}></label>
       <label class="tog">危険ゾーン<input type="checkbox" id="tZone" ${vis('zones-fill') ? 'checked' : ''}></label>
-      ${demo ? '<button class="btn sub" id="tGps">デモをやめてGPSに戻す</button>' : ''}
+      <label class="tog">目的地を決めたら、避ける経路を自動で作る<input type="checkbox" id="tAuto" ${autoRoute ? 'checked' : ''}></label>
+      <label class="tog">陸地・海岸も避ける(海側を通す)<input type="checkbox" id="tSeaRoute" ${seaOn ? 'checked' : ''}></label>
+      <label class="tog">海岸の判定を地図に重ねる(確認用)<input type="checkbox" id="tMask" ${showMask ? 'checked' : ''}></label>
+      <label class="tog">音声案内(女性の声で、曲がる地点を知らせる)<input type="checkbox" id="tVoice" ${voiceOn ? 'checked' : ''}></label>
+      <button class="btn sub" id="tVoiceTest">🔊 声を試す</button>
+      <div class="sub" id="voiceInfo" style="margin:2px 0 6px"></div>
+      <div class="sub" style="margin:12px 0 4px"><b>陸地・橋の判定の設定</b></div>
+      <label class="tog">橋とみなす陸の幅<select id="cThin">${SEA_OPT.thinM.map((v) => `<option value="${v}"${v === seaCfg.thinM ? ' selected' : ''}>${v} m以下</option>`).join('')}</select></label>
+      <label class="tog">橋の下を通る優先度<select id="cBridge">${SEA_OPT.bridge.map(([v, t]) => `<option value="${v}"${v === seaCfg.bridge ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="tog">岸から離れる距離の目安<select id="cShore">${SEA_OPT.shoreM.map((v) => `<option value="${v}"${v === seaCfg.shoreM ? ' selected' : ''}>${v} m</option>`).join('')}</select></label>
+      <button class="btn sub" id="cReset">判定の設定を初期値に戻す</button>
+      <button class="btn sub" id="tSim">🧪 シミュレーション(自船を自動で動かす)</button>
+      ${demo && !sim ? '<button class="btn sub" id="tGps">デモをやめてGPSに戻す</button>' : ''}
       <p class="sub" style="margin-top:10px">地図: 国土地理院タイル / 海図記号: OpenSeaMap(日本沿岸は未整備の場所あり)。水深表示は今後追加予定です。</p>
       <button class="btn sub" id="tLic">出典・ライセンス・版数</button>
       <button class="btn sub" id="tClose">閉じる</button>`);
@@ -751,7 +2045,35 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
     $('tPhoto').onchange = (e) => set('photo', e.target.checked);
     $('tSea').onchange = (e) => set('seamark', e.target.checked);
     $('tZone').onchange = (e) => { set('zones-fill', e.target.checked); set('zones-line', e.target.checked); };
-    if ($('tGps')) $('tGps').onclick = () => { demo = false; boat = null; closeSheet(); refresh(); };
+    $('tAuto').onchange = (e) => {
+      autoRoute = e.target.checked; store.set('auto_route', autoRoute ? '1' : '0');
+      if (autoRoute) { needRoute = true; refresh(); }
+    };
+    $('tSeaRoute').onchange = (e) => {
+      seaOn = e.target.checked; store.set('sea_route', seaOn ? '1' : '0');
+      if (seaOn) { needRoute = true; refresh(); } else { seaToken++; seaStatus = ''; seaNote = ''; needRoute = autoRoute; refresh(); }
+    };
+    $('tVoice').onchange = (e) => { voiceOn = e.target.checked; store.set('voice', voiceOn ? '1' : '0'); if (voiceOn) say('音声案内を、オンにしました'); };
+    $('tVoiceTest').onclick = () => say('右へ、四十度です。五百メートル先、左へ、九十度です。', true);
+    { const v = pickVoice(); $('voiceInfo').textContent = !canSpeak() ? 'この端末・ブラウザは音声に対応していません' : v ? `使う声: ${v.name}(端末の音声設定で変えられます)` : '日本語の音声が見つかりません(端末の設定で日本語の音声データを入れてください)'; }
+    const seaCfgChanged = () => { if (seaOn) { needRoute = true; refresh(); } };
+    $('cThin').onchange = (e) => { seaCfg.thinM = Number(e.target.value); store.set('sea_thinM', String(seaCfg.thinM)); seaCfgChanged(); };
+    $('cBridge').onchange = (e) => { seaCfg.bridge = Number(e.target.value); store.set('sea_bridge', String(seaCfg.bridge)); seaCfgChanged(); };
+    $('cShore').onchange = (e) => { seaCfg.shoreM = Number(e.target.value); store.set('sea_shoreM', String(seaCfg.shoreM)); seaCfgChanged(); };
+    $('cReset').onclick = () => {
+      Object.assign(seaCfg, SEA_DEF);
+      store.set('sea_thinM', String(SEA_DEF.thinM)); store.set('sea_bridge', String(SEA_DEF.bridge)); store.set('sea_shoreM', String(SEA_DEF.shoreM));
+      $('cThin').value = SEA_DEF.thinM; $('cBridge').value = SEA_DEF.bridge; $('cShore').value = SEA_DEF.shoreM;
+      seaCfgChanged();
+    };
+    $('tMask').onchange = (e) => {
+      showMask = e.target.checked;
+      map.setLayoutProperty('seamask', 'visibility', showMask ? 'visible' : 'none');
+      if (showMask && lastMask) drawMaskOverlay(lastMask);
+      if (showMask && !lastMask) toastSheet('判定がまだありません', '目的地を決めると、海岸の判定を行います。その後、もう一度オンにしてください。');
+    };
+    if ($('tGps')) $('tGps').onclick = () => { leaveDemo(); closeSheet(); refresh(); };
+    $('tSim').onclick = () => { if (sim) openSimSheet(); else if (!boat) toastSheet('自船の位置がありません', '地図を長押しして「デモ: 自船をここに置く」を選ぶか、GPSの測位を待ってから、もう一度お試しください。'); else if (!dest) toastSheet('目的地がありません', '地図を長押しして「目的地にする」を選んでから、もう一度お試しください。'); else { startSim(); closeSheet(); } };
     $('tLic').onclick = openLicenseSheet;
     $('tClose').onclick = closeSheet;
   };
@@ -1005,7 +2327,7 @@ const MAPLIBRE_LICENSE = "Copyright (c) 2023, MapLibre contributors\n\nAll right
   window.addEventListener('resize', () => refresh());
 
   // テスト用フック
-  window.__nav = { project: (lng, lat) => map.project([lng, lat]), get state() { return { boat, dest, demo, gpsState, points, userZones, drawing }; }, setDest, placeDemoBoat, refresh, importZones };
+  window.__nav = { startNav, stopNav, get navOn() { return navOn; }, project: (lng, lat) => map.project([lng, lat]), get state() { return { boat, dest, demo, gpsState, points, userZones, drawing, via, routeInfo, routeFail, routeSearches, autoRoute, seaOn, seaStatus, seaNote, seaCfg: { ...seaCfg }, relays: relays.map((r) => ({ ...r })), mask: lastMask && { w: lastMask.w, h: lastMask.h, cell: lastMask.cell, z: lastMask.z, sea: lastMask.sea, textCells: lastMask.textCells }, sim: sim && { kt: sim.kt, x: sim.x, paused: sim.paused, arrived: sim.arrived } }; }, setDest, placeDemoBoat, refresh, importZones, startSim, stopSim, addRelay, removeRelay, saveCurrentRoute, recallRoute, say, get savedRoutes() { return savedRoutes; } };
 })();
 </script>
 </body>
